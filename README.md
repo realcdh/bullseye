@@ -40,6 +40,7 @@ The configurations in `results/` were run with `--configs` (see `results/summary
 
 | Version | Held-out best-attack distance | Route kept | What the test showed |
 |---|---|---|---|
+| Path trim 200 m (like Strava's default) | 73 m | 94.9 % | Cut ends still cluster round the door |
 | App circle 200 m (baseline) | 6 m | 92.8 % | Robust circle fit finds the centre |
 | v1 random radius, centred | 183 m | 84.9 % | Different radii stop the circle fit; centre and heading attacks remain |
 | v2 one secret circle per person | 120 m | 85.8 % | Worse: robust fit locks onto the one fixed circle |

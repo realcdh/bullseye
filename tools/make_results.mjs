@@ -6,6 +6,7 @@ const sm = { tune: R('summary_tune.json'), test: R('summary_test.json') };
 
 const ROWS = [
   ['B1_raw', 'Raw file', 'Shared as recorded'],
+  ['B3_path_trim200', 'Path trim 200 m', 'First and last 200 m of path removed (like Strava\'s default)'],
   ['B2_circle200', 'App circle 200 m', 'Circle centred on the start spot (the usual app setting)'],
   ['B2_circle450', 'App circle 450 m', 'Same, with the radius Bullseye uses'],
   ['v1_random_radius', 'v1 random radius', 'Centred on the door, new radius 200–600 m per file'],
@@ -24,7 +25,7 @@ function bars(split) {
     const y = i * rowH + 6, w = ((W - left - 120) * Math.min(r.v, max)) / max;
     const c0 = left + ((W - left - 120) * Math.min(r.ci[0], max)) / max, c1 = left + ((W - left - 120) * Math.min(r.ci[1], max)) / max;
     s += `<text x="${left - 8}" y="${y + 18}" text-anchor="end" font-size="14">${r.lab}</text>`;
-    s += `<rect x="${left}" y="${y + 4}" width="${Math.max(w, 2)}" height="20" rx="3" fill="${r.fin ? '#13865a' : r.v < 50 ? '#e0312b' : '#8a8f99'}"/>`;
+    s += `<rect x="${left}" y="${y + 4}" width="${Math.max(w, 2)}" height="20" rx="3" fill="${r.fin ? '#13865a' : r.v < 100 ? '#e0312b' : '#8a8f99'}"/>`;
     s += `<line x1="${c0}" x2="${c1}" y1="${y + 14}" y2="${y + 14}" stroke="#16181d" stroke-width="1.5"/>`;
     s += `<text x="${Math.max(left + Math.max(w, 2), c1) + 8}" y="${y + 19}" font-size="14" font-weight="700">${fmt(r.v)}</text>`;
     s += `<text x="${W - 4}" y="${y + 19}" font-size="13" text-anchor="end" fill="#5b6270">${pct(r.kept)} kept</text>`;

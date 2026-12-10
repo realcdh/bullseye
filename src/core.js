@@ -118,10 +118,18 @@ export function maskXY(xy, zones) {
   return { segs, idx };
 }
 
+// Mask one file: zones, or (path_trim) the first and last opt.D metres of path.
+export function maskFile(xy, zones, method, opt) {
+  if (method === 'path_trim') { const s = trimSide(xy, opt.D ?? 200, opt.D ?? 200); return { segs: s.length > 1 ? [s] : [] }; }
+  return maskXY(xy, zones);
+}
+
 // Zone builders. `home` = [x,y]; `key` = per-person secret string.
 export const METHODS = {
   // B1: share as is
   none: () => [],
+  // B3: hide the first and last D metres of path of every file (handled in maskFile, no zone)
+  path_trim: () => [],
   // B2: the common app default — a fixed circle centred on the address
   centred: (home, opt) => [{ cx: home[0], cy: home[1], R: opt.R ?? 200 }],
   // v1: a fresh random radius for every file, centred on home
@@ -296,7 +304,7 @@ export function protectAndAttack(tracks, home, method, opt = {}, key = 'k', home
   const out = [];
   tracks.forEach((xy, i) => {
     const zones = METHODS[method](home, opt, key + '|' + i, key, ctx);
-    let { segs } = maskXY(xy, zones);
+    let { segs } = maskFile(xy, zones, method, opt);
     if (opt.trim) segs = segs.map((s, j) => {
       const first = j === 0 && dist(xy[0], home) < homeRadius;
       const last = j === segs.length - 1 && dist(xy[xy.length - 1], home) < homeRadius;
@@ -347,7 +355,7 @@ export function protectMulti(tracks, anchors, method, opt = {}, key = 'k', homeR
     const fid = opt.fileIds ? opt.fileIds[i] : i;
     anchors.forEach((a, ai) => zones.push(...METHODS[method](a, opt, key + '|' + ai + '|' + fid, key + '|' + ai, ctxs[ai])));
     zonesAll.push(zones);
-    const { segs } = maskXY(xy, zones);
+    const { segs } = maskFile(xy, zones, method, opt);
     lenAll += pathLength(xy);
     segs.forEach((s) => (lenKept += pathLength(s)));
     segsAll.push(segs);
