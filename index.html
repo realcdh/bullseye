@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bullseye — find out how close a stranger gets to your front door before you share a run</title>
+<meta name="description" content="Bullseye hides the start and end of your GPX runs and rides, then attacks its own output to show how far a stranger's guess lands from your home. Runs in your browser.">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo" aria-hidden="true"></span><h1>Bullseye</h1></div>
+  <p class="tag">Before you post a run, see where a stranger would guess your home is.</p>
+  <nav><a href="results.html">Test results</a> · <a href="https://github.com/realcdh/bullseye">Code</a></nav>
+</header>
+
+<main>
+  <section id="panel" aria-label="Controls">
+    <div id="drop" tabindex="0" role="button" aria-label="Choose GPX files">
+      <strong>Drop GPX files here</strong><br>or click to choose · runs, rides, walks<br>
+      <span class="small">Files stay in this browser tab. Nothing is uploaded.</span>
+      <input id="file" type="file" accept=".gpx,application/gpx+xml" multiple hidden>
+    </div>
+    <button id="demo" class="ghost">Try 12 demo runs (Palo Alto park)</button>
+
+    <div id="step1" class="card" hidden>
+      <h2><span class="n">1</span> What your files give away</h2>
+      <p id="anchorText"></p>
+      <label class="row">Share as
+        <select id="baseline">
+          <option value="none">raw files</option>
+          <option value="centred" selected>app privacy circle, 200 m</option>
+        </select>
+      </label>
+      <div class="meter bad" id="m0"><div class="big" id="e0">—</div><div class="lbl">from your start spot to the attacker's best guess</div></div>
+    </div>
+
+    <div id="step2" class="card" hidden>
+      <h2><span class="n">2</span> Bullseye it</h2>
+      <label class="row">Hide radius <input id="radius" type="range" min="250" max="800" step="50" value="450"> <output id="rOut">450 m</output></label>
+      <label class="row">Privacy key <input id="key" type="text" spellcheck="false" autocomplete="off"></label>
+      <p class="small">Every file gets its own off-centre circle, picked from this key and the file itself. Share the same file twice and you get the same cut, so there is no second version to compare.</p>
+      <button id="go">Hide and attack</button>
+      <div class="meter good" id="m1" hidden><div class="big" id="e1">—</div><div class="lbl">attacker's best guess, after Bullseye</div><div class="kept" id="kept"></div></div>
+      <div id="attacks" class="small"></div>
+      <button id="dl" class="ghost" hidden>Download protected GPX files</button>
+      <div id="links" class="small"></div>
+    </div>
+    <p class="small foot">Six attacks run here, two of them written as if the attacker has read this code. <label><input type="checkbox" id="tiles" checked> map background (asks OpenStreetMap for map tiles of the area you view)</label></p>
+  </section>
+  <section id="mapwrap" aria-label="Map"><div id="map"></div>
+    <div id="legend"><span class="dot home"></span> your start spot <span class="dot guess"></span> attacker's guess <span class="ring"></span> hidden zone</div>
+  </section>
+</main>
+<div id="live" class="sr" aria-live="polite"></div>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>

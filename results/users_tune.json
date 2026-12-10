@@ -1,0 +1,227 @@
+[
+ {
+  "user": "001",
+  "homeTrips": 59,
+  "medianKm": 8.05
+ },
+ {
+  "user": "003",
+  "homeTrips": 173,
+  "medianKm": 6.39
+ },
+ {
+  "user": "005",
+  "homeTrips": 52,
+  "medianKm": 4.71
+ },
+ {
+  "user": "007",
+  "homeTrips": 20,
+  "medianKm": 6.66
+ },
+ {
+  "user": "009",
+  "homeTrips": 46,
+  "medianKm": 7.55
+ },
+ {
+  "user": "011",
+  "homeTrips": 69,
+  "medianKm": 5.03
+ },
+ {
+  "user": "013",
+  "homeTrips": 52,
+  "medianKm": 10.33
+ },
+ {
+  "user": "015",
+  "homeTrips": 41,
+  "medianKm": 11.55
+ },
+ {
+  "user": "017",
+  "homeTrips": 112,
+  "medianKm": 11.67
+ },
+ {
+  "user": "019",
+  "homeTrips": 28,
+  "medianKm": 6.25
+ },
+ {
+  "user": "023",
+  "homeTrips": 18,
+  "medianKm": 16.15
+ },
+ {
+  "user": "025",
+  "homeTrips": 215,
+  "medianKm": 4.66
+ },
+ {
+  "user": "029",
+  "homeTrips": 31,
+  "medianKm": 21.52
+ },
+ {
+  "user": "035",
+  "homeTrips": 73,
+  "medianKm": 22.21
+ },
+ {
+  "user": "037",
+  "homeTrips": 18,
+  "medianKm": 35.34
+ },
+ {
+  "user": "039",
+  "homeTrips": 77,
+  "medianKm": 23.52
+ },
+ {
+  "user": "041",
+  "homeTrips": 194,
+  "medianKm": 7.85
+ },
+ {
+  "user": "051",
+  "homeTrips": 14,
+  "medianKm": 9
+ },
+ {
+  "user": "057",
+  "homeTrips": 14,
+  "medianKm": 17.62
+ },
+ {
+  "user": "065",
+  "homeTrips": 46,
+  "medianKm": 3.5
+ },
+ {
+  "user": "067",
+  "homeTrips": 41,
+  "medianKm": 3.81
+ },
+ {
+  "user": "071",
+  "homeTrips": 36,
+  "medianKm": 3.82
+ },
+ {
+  "user": "073",
+  "homeTrips": 43,
+  "medianKm": 1.36
+ },
+ {
+  "user": "079",
+  "homeTrips": 12,
+  "medianKm": 15.83
+ },
+ {
+  "user": "081",
+  "homeTrips": 12,
+  "medianKm": 8.97
+ },
+ {
+  "user": "085",
+  "homeTrips": 142,
+  "medianKm": 13.18
+ },
+ {
+  "user": "089",
+  "homeTrips": 23,
+  "medianKm": 13.34
+ },
+ {
+  "user": "091",
+  "homeTrips": 57,
+  "medianKm": 13.4
+ },
+ {
+  "user": "095",
+  "homeTrips": 17,
+  "medianKm": 2.67
+ },
+ {
+  "user": "097",
+  "homeTrips": 20,
+  "medianKm": 2.24
+ },
+ {
+  "user": "101",
+  "homeTrips": 20,
+  "medianKm": 4.19
+ },
+ {
+  "user": "103",
+  "homeTrips": 19,
+  "medianKm": 7.03
+ },
+ {
+  "user": "113",
+  "homeTrips": 26,
+  "medianKm": 17.86
+ },
+ {
+  "user": "115",
+  "homeTrips": 95,
+  "medianKm": 34.78
+ },
+ {
+  "user": "119",
+  "homeTrips": 21,
+  "medianKm": 11.24
+ },
+ {
+  "user": "125",
+  "homeTrips": 26,
+  "medianKm": 12.93
+ },
+ {
+  "user": "141",
+  "homeTrips": 19,
+  "medianKm": 3.86
+ },
+ {
+  "user": "147",
+  "homeTrips": 49,
+  "medianKm": 5.3
+ },
+ {
+  "user": "153",
+  "homeTrips": 745,
+  "medianKm": 2.52
+ },
+ {
+  "user": "155",
+  "homeTrips": 21,
+  "medianKm": 13.57
+ },
+ {
+  "user": "163",
+  "homeTrips": 316,
+  "medianKm": 14.21
+ },
+ {
+  "user": "165",
+  "homeTrips": 15,
+  "medianKm": 4.55
+ },
+ {
+  "user": "167",
+  "homeTrips": 242,
+  "medianKm": 4.71
+ },
+ {
+  "user": "169",
+  "homeTrips": 24,
+  "medianKm": 19.42
+ },
+ {
+  "user": "179",
+  "homeTrips": 47,
+  "medianKm": 19.63
+ }
+]
