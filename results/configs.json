@@ -1,0 +1,11 @@
+[
+ {"name": "B1_raw", "method": "none", "opt": {}},
+ {"name": "B3_path_trim200", "method": "path_trim", "opt": {"D": 200}},
+ {"name": "B2_circle200", "method": "centred", "opt": {"R": 200}},
+ {"name": "B2_circle450", "method": "centred", "opt": {"R": 450}},
+ {"name": "v1_random_radius", "method": "v1_random_radius", "opt": {"Rmin": 200, "Rmax": 600}},
+ {"name": "v2_one_secret_R500", "method": "v2_fixed_secret", "opt": {"R": 500, "umin": 0.7, "umax": 0.7}},
+ {"name": "v3_lean_R500", "method": "v3_lean", "opt": {"R": 500, "u": 0.7}},
+ {"name": "v4_scatter_R450", "method": "v1_random_centre", "opt": {"R": 450}},
+ {"name": "final", "method": "v1_random_centre", "opt": {"R": 400, "fuzz": 150}}
+]

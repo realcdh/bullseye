@@ -1,0 +1,103 @@
+{
+ "users": 45,
+ "configs": {
+  "B1_raw": {
+   "median_error_m": 11.7,
+   "ci95": [
+    9.9,
+    16.9
+   ],
+   "median_kept": 1.0,
+   "share_under_50m": 1.0,
+   "share_over_200m": 0.0
+  },
+  "B3_path_trim200": {
+   "median_error_m": 64.8,
+   "ci95": [
+    59.0,
+    89.8
+   ],
+   "median_kept": 0.9555,
+   "share_under_50m": 0.311,
+   "share_over_200m": 0.022
+  },
+  "B3_path_trim450": {
+   "median_error_m": 104.5,
+   "ci95": [
+    85.4,
+    130.9
+   ],
+   "median_kept": 0.9062,
+   "share_under_50m": 0.156,
+   "share_over_200m": 0.2
+  },
+  "B2_circle200": {
+   "median_error_m": 8.1,
+   "ci95": [
+    5.3,
+    16.0
+   ],
+   "median_kept": 0.9285,
+   "share_under_50m": 0.733,
+   "share_over_200m": 0.111
+  },
+  "B2_circle450": {
+   "median_error_m": 7.8,
+   "ci95": [
+    5.2,
+    32.6
+   ],
+   "median_kept": 0.857,
+   "share_under_50m": 0.667,
+   "share_over_200m": 0.178
+  },
+  "v1_random_radius": {
+   "median_error_m": 182.4,
+   "ci95": [
+    133.4,
+    249.3
+   ],
+   "median_kept": 0.8636,
+   "share_under_50m": 0.022,
+   "share_over_200m": 0.489
+  },
+  "v2_one_secret_R500": {
+   "median_error_m": 200.4,
+   "ci95": [
+    131.9,
+    308.6
+   ],
+   "median_kept": 0.866,
+   "share_under_50m": 0.089,
+   "share_over_200m": 0.511
+  },
+  "v3_lean_R500": {
+   "median_error_m": 274.1,
+   "ci95": [
+    212.9,
+    330.3
+   ],
+   "median_kept": 0.8184,
+   "share_under_50m": 0.133,
+   "share_over_200m": 0.711
+  },
+  "final_scatter_R450": {
+   "median_error_m": 211.2,
+   "ci95": [
+    160.2,
+    306.4
+   ],
+   "median_kept": 0.8607,
+   "share_under_50m": 0.022,
+   "share_over_200m": 0.578
+  }
+ },
+ "paired_final_minus_circle200": {
+  "median_m": 188.2,
+  "ci95": [
+   121.8,
+   216.2
+  ],
+  "people_farther": 42
+ }
+}

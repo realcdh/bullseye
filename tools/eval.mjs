@@ -6,7 +6,9 @@ import { makeProj, findAnchors, pathLength, dist, protectAndAttack, median, rng 
 
 const [, , dataDir, outDir, ...rest] = process.argv;
 const split = (rest[rest.indexOf('--split') + 1]) || 'all';
-const CONFIGS = JSON.parse(rest.includes('--configs') ? rest[rest.indexOf('--configs') + 1] : 'null') || [
+// --configs takes a JSON string or a .json file; default = results/configs.json (the published runs)
+const cfgArg = rest.includes('--configs') ? rest[rest.indexOf('--configs') + 1] : new URL('../results/configs.json', import.meta.url);
+const CONFIGS = JSON.parse(typeof cfgArg === 'string' && cfgArg.trim().startsWith('[') ? cfgArg : fs.readFileSync(cfgArg, 'utf8')) || [
   { name: 'none', method: 'none', opt: {} },
   { name: 'centred200', method: 'centred', opt: { R: 200 } },
   { name: 'centred400', method: 'centred', opt: { R: 400 } },
@@ -74,7 +76,7 @@ for (const u of users) {
         }
         const res = protectAndAttack(subset, home, cfg.method, cfg.opt, `secret-${u}`);
         const bb = Math.min(res.errors.centroid, res.errors.circle, res.errors.ransac, res.errors.heading);
-        rows.push({ user: u, cfg: cfg.name, k: String(k), rep: r, worst: res.worst, blackbox: bb, centroid: res.errors.centroid, circle: res.errors.circle, ransac: res.errors.ransac, heading: res.errors.heading, arc: res.errors.arc, mirror: res.errors.mirror, kept: res.kept, nObs: res.nObs });
+        rows.push({ user: u, cfg: cfg.name, k: String(k), rep: r, worst: res.worst, blackbox: bb, centroid: res.errors.centroid, circle: res.errors.circle, ransac: res.errors.ransac, heading: res.errors.heading, arc: res.errors.arc, mirror: res.errors.mirror, zone: res.errors.zone, kept: res.kept, nObs: res.nObs });
       }
     }
   }
@@ -89,13 +91,13 @@ for (const cfg of CONFIGS) {
     const byUser = {};
     rows.filter((r) => r.cfg === cfg.name && r.k === String(k)).forEach((r) => (byUser[r.user] ||= []).push(r));
     const per = Object.values(byUser).map((rs) => ({
-      worst: median(rs.map((r) => r.worst)), blackbox: median(rs.map((r) => r.blackbox)), arc: median(rs.map((r) => r.arc)), mirror: median(rs.map((r) => r.mirror)), centroid: median(rs.map((r) => r.centroid)), circle: median(rs.map((r) => r.circle)), ransac: median(rs.map((r) => r.ransac)), heading: median(rs.map((r) => r.heading)), kept: median(rs.map((r) => r.kept)),
+      worst: median(rs.map((r) => r.worst)), blackbox: median(rs.map((r) => r.blackbox)), arc: median(rs.map((r) => r.arc)), mirror: median(rs.map((r) => r.mirror)), zone: median(rs.map((r) => r.zone)), centroid: median(rs.map((r) => r.centroid)), circle: median(rs.map((r) => r.circle)), ransac: median(rs.map((r) => r.ransac)), heading: median(rs.map((r) => r.heading)), kept: median(rs.map((r) => r.kept)),
     }));
     if (!per.length) continue;
     const f = (key) => ({ median: +q(per.map((p) => p[key]), 0.5).toFixed(1), p25: +q(per.map((p) => p[key]), 0.25).toFixed(1), p75: +q(per.map((p) => p[key]), 0.75).toFixed(1) });
     summary[cfg.name][k] = {
       users: per.length,
-      worst: f('worst'), blackbox: f('blackbox'), arc: f('arc'), mirror: f('mirror'), centroid: f('centroid'), circle: f('circle'), ransac: f('ransac'), heading: f('heading'),
+      worst: f('worst'), blackbox: f('blackbox'), arc: f('arc'), mirror: f('mirror'), zone: f('zone'), centroid: f('centroid'), circle: f('circle'), ransac: f('ransac'), heading: f('heading'),
       kept: +q(per.map((p) => p.kept), 0.5).toFixed(4),
       under100: +(per.filter((p) => p.worst < 100).length / per.length).toFixed(3),
       under300: +(per.filter((p) => p.worst < 300).length / per.length).toFixed(3),
@@ -105,7 +107,7 @@ for (const cfg of CONFIGS) {
 const meta = { split, users: nUsersUsed, homeTrips: nTrips, configs: CONFIGS, ks: KS, reps: REPS, generated: new Date().toISOString() };
 fs.writeFileSync(path.join(outDir, `summary_${split}.json`), JSON.stringify({ meta, summary }, null, 1));
 fs.writeFileSync(path.join(outDir, `users_${split}.json`), JSON.stringify(userSummary, null, 1));
-const csv = ['user,cfg,k,rep,worst,blackbox,centroid,circle,ransac,heading,arc,mirror,kept,nObs', ...rows.map((r) => [r.user, r.cfg, r.k, r.rep, r.worst, r.blackbox, r.centroid, r.circle, r.ransac, r.heading, r.arc, r.mirror].map((v, i) => (i > 3 ? (+v).toFixed(1) : v)).concat([r.kept.toFixed(4), r.nObs]).join(','))].join('\n');
+const csv = ['user,cfg,k,rep,worst,blackbox,centroid,circle,ransac,heading,arc,mirror,zone,kept,nObs', ...rows.map((r) => [r.user, r.cfg, r.k, r.rep, r.worst, r.blackbox, r.centroid, r.circle, r.ransac, r.heading, r.arc, r.mirror, r.zone].map((v, i) => (i > 3 ? (+v).toFixed(1) : v)).concat([r.kept.toFixed(4), r.nObs]).join(','))].join('\n');
 fs.writeFileSync(path.join(outDir, `rows_${split}.csv`), csv);
 console.log(JSON.stringify(meta));
-for (const [c, v] of Object.entries(summary)) console.log(c, JSON.stringify(Object.fromEntries(Object.entries(v).map(([k, s]) => [k, [s.worst.median, s.blackbox.median, s.ransac.median, s.arc.median, s.mirror.median, s.kept]]))));
+for (const [c, v] of Object.entries(summary)) console.log(c, JSON.stringify(Object.fromEntries(Object.entries(v).map(([k, s]) => [k, [s.worst.median, s.blackbox.median, s.ransac.median, s.zone.median, s.kept]]))));

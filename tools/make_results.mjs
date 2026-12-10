@@ -7,19 +7,20 @@ const sm = { tune: R('summary_tune.json'), test: R('summary_test.json') };
 const ROWS = [
   ['B1_raw', 'Raw file', 'Shared as recorded'],
   ['B3_path_trim200', 'Path trim 200 m', 'First and last 200 m of path removed (like Strava\'s default)'],
-  ['B2_circle200', 'App circle 200 m', 'Circle centred on the start spot (the usual app setting)'],
+  ['B2_circle200', 'App circle 200 m', 'Circle centred on the start spot'],
   ['B2_circle450', 'App circle 450 m', 'Same, with the radius Bullseye uses'],
   ['v1_random_radius', 'v1 random radius', 'Centred on the door, new radius 200–600 m per file'],
   ['v2_one_secret_R500', 'v2 one secret circle', 'One circle per person, moved 350 m off the door'],
   ['v3_lean_R500', 'v3 lean', 'Circle leans the way you usually leave home'],
-  ['final_scatter_R450', 'Bullseye (final)', 'New off-centre 450 m circle per file, seeded by key + file'],
+  ['v4_scatter_R450', 'v4 off-centre per file', 'New off-centre 450 m circle per file'],
+  ['final', 'Bullseye (final)', 'v4 at 400 m, each cut pushed back a random 0–150 m'],
 ];
 const fmt = (m) => (m < 1000 ? Math.round(m) + ' m' : (m / 1000).toFixed(2) + ' km');
 const pct = (x) => Math.round(x * 1000) / 10 + ' %';
 
 function bars(split) {
   const W = 760, rowH = 34, left = 190, max = 320;
-  const xs = ROWS.map(([k, lab]) => ({ lab, v: st[split].configs[k].median_error_m, ci: st[split].configs[k].ci95, kept: st[split].configs[k].median_kept, fin: k.startsWith('final') }));
+  const xs = ROWS.map(([k, lab]) => ({ lab, v: st[split].configs[k].median_error_m, ci: st[split].configs[k].ci95, kept: st[split].configs[k].median_kept, fin: k === 'final' }));
   let s = `<svg viewBox="0 0 ${W} ${xs.length * rowH + 30}" role="img" aria-label="Median distance from home to the attacker's best guess, ${split} people">`;
   xs.forEach((r, i) => {
     const y = i * rowH + 6, w = ((W - left - 120) * Math.min(r.v, max)) / max;
@@ -34,14 +35,14 @@ function bars(split) {
 }
 
 function byK(split) {
-  const keys = [['B1_raw', 'Raw', '#e0312b'], ['B2_circle200', 'App circle 200 m', '#8a8f99'], ['final_scatter_R450', 'Bullseye', '#13865a']];
+  const keys = [['B1_raw', 'Raw', '#e0312b'], ['B2_circle200', 'App circle 200 m', '#8a8f99'], ['final', 'Bullseye', '#13865a']];
   const ks = ['1', '3', '5', '10', 'all'];
   let t = '<table><tr><th>Files the attacker has</th>' + ks.map((k) => `<th>${k}</th>`).join('') + '</tr>';
   for (const [k, lab] of keys) t += `<tr><td>${lab}</td>` + ks.map((x) => `<td>${fmt(sm[split].summary[k][x].worst.median)}</td>`).join('') + '</tr>';
   return t + '</table>';
 }
 
-const p = st.test.paired_final_minus_circle200;
+const p = st.test.paired.B2_circle200;
 const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bullseye — test results</title><style>
 body{font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#16181d;background:#f6f5f1;margin:0}
@@ -51,12 +52,12 @@ svg{background:#fff;border:1px solid #d9d6cd;border-radius:8px;width:100%;height
 </style></head><body><main>
 <p><a href="index.html">← Bullseye</a></p>
 <h1>How far does a stranger's guess land from home?</h1>
-<p>Data: Microsoft GeoLife 1.3. ${st.tune.users + st.test.users} people had a spot where 10 or more of their trips started or ended (stand-in for home), ${sm.tune.meta.homeTrips + sm.test.meta.homeTrips} such trips in all. Odd-numbered people (${st.tune.users}) were used to choose settings; even-numbered people (${st.test.users}) were held out. The attacker gets every home trip of a person and is told which end of each trip is the home end. Six attacks run; for each person the one that lands closest counts. Same <code>core.js</code> as the app.</p>
+<p>Data: Microsoft GeoLife 1.3. ${st.tune.users + st.test.users} people had a spot where 10 or more of their trips started or ended (stand-in for home), ${sm.tune.meta.homeTrips + sm.test.meta.homeTrips} such trips in all. Odd-numbered people (${st.tune.users}) were used to choose settings; even-numbered people (${st.test.users}) were held out. The attacker gets every home trip of a person and is told which end of each trip is the home end. Seven attacks run, three of them written as if the attacker has read the code; for each person the one that lands closest counts. Same masking and attack functions (<code>core.js</code>) as the app.</p>
 <h2>Held-out people (${st.test.users})</h2>${bars('test')}
 <p>Bullseye vs the app circle, same person, held out: guess moved <b>${fmt(p.median_m)}</b> farther (median, 95 % interval ${fmt(p.ci95[0])}–${fmt(p.ci95[1])}); farther for ${p.people_farther} of ${st.test.users} people.</p>
 <h2>Tuning people (${st.tune.users})</h2>${bars('tune')}
 <h2>More files, better guess (held-out, median)</h2>${byK('test')}
-<p class="small">Pre-registered bar before the first run: best attack ≥ 300 m and ≥ 85 % of route distance kept. The final setting reached ${fmt(st.test.configs.final_scatter_R450.median_error_m)} and ${pct(st.test.configs.final_scatter_R450.median_kept)} on held-out people — short of both. GeoLife trips are Beijing commutes and walks, not runs; home is a stand-in. Raw numbers: <a href="https://github.com/realcdh/bullseye/tree/main/results">results/</a> in the repository.</p>
+<p class="small">Pre-registered bar before the first run: best attack ≥ 300 m and ≥ 85 % of route distance kept. The final setting reached ${fmt(st.test.configs.final.median_error_m)} and ${pct(st.test.configs.final.median_kept)} on held-out people — short of both. GeoLife trips are Beijing commutes and walks, not runs; home is a stand-in. Raw numbers: <a href="https://github.com/realcdh/bullseye/tree/main/results">results/</a> in the repository.</p>
 </main></body></html>`;
 fs.writeFileSync(new URL('../results.html', import.meta.url), html);
 console.log('results.html written');

@@ -119,9 +119,17 @@ export function maskXY(xy, zones) {
 }
 
 // Mask one file: zones, or (path_trim) the first and last opt.D metres of path.
-export function maskFile(xy, zones, method, opt) {
+// opt.fuzz: every cut a zone makes is pushed back by a further random 0–fuzz m of path, so cut points stop sitting on the circle.
+export function maskFile(xy, zones, method, opt, fileKey = '') {
   if (method === 'path_trim') { const s = trimSide(xy, opt.D ?? 200, opt.D ?? 200); return { segs: s.length > 1 ? [s] : [] }; }
-  return maskXY(xy, zones);
+  const m = maskXY(xy, zones);
+  if (!opt.fuzz) return m;
+  const r = rng('f|' + fileKey), n = xy.length;
+  const segs = m.segs.map((s, j) => {
+    const a = m.idx[j][0] > 0 ? r() * opt.fuzz : 0, b = m.idx[j][m.idx[j].length - 1] < n - 1 ? r() * opt.fuzz : 0;
+    return a || b ? trimSide(s, a, b) : s;
+  }).filter((s) => s.length > 1);
+  return { segs };
 }
 
 // Zone builders. `home` = [x,y]; `key` = per-person secret string.
@@ -293,18 +301,87 @@ function whiteBox(obs, sign) {
 export const attackArc = (obs) => (obs.length < 3 ? attackCentroid(obs) : whiteBox(obs, +1));
 export const attackMirror = (obs) => (obs.length < 3 ? attackCentroid(obs) : whiteBox(obs, -1));
 
-export const ATTACKS = { centroid: attackCentroid, circle: attackCircle, ransac: attackRansac, heading: attackHeading, arc: attackArc, mirror: attackMirror };
+// White-box "zone fit": the attacker knows how zones are built (radius or radius range, how far the centre moves, fuzz).
+// Each file's cut points must sit on one circle of an allowed radius whose centre lies an allowed distance from home.
+// For each file, sample centres that put all its cut points on such a circle, mark every 15 m grid cell an allowed distance
+// from one of them, and add up the marks over files; guess = mean of the cells consistent with the most files.
+export function attackerKnowledge(method, opt = {}) {
+  const fz = opt.fuzz ?? 0;
+  const range = (a, b) => { const o = []; for (let x = a; x <= b + 1e-9; x += 25) o.push(x); return o; };
+  if (method === 'centred') return { Rs: [opt.R ?? 200], ulo: 0, uhi: 0, fz };
+  if (method === 'v1_random_radius') return { Rs: range(opt.Rmin ?? 200, opt.Rmax ?? 600), ulo: 0, uhi: 0, fz };
+  if (method === 'v1_random_centre' || method === 'scatter') return { Rs: [opt.R ?? 400], ulo: 0.25, uhi: 0.75, fz };
+  if (method === 'v4_scatter') return { Rs: range(opt.Rmin ?? 400, opt.Rmax ?? 600), ulo: opt.umin ?? 0.25, uhi: opt.umax ?? 0.75, fz };
+  if (method === 'v2_fixed_secret') return { Rs: [opt.R ?? 400], ulo: opt.umin ?? 0.25, uhi: opt.umax ?? 0.75, fz };
+  if (method === 'v3_lean') return { Rs: [opt.R ?? 500], ulo: opt.u ?? 0.7, uhi: opt.u ?? 0.7, fz };
+  return null;
+}
+export function attackZone(obs, files, know) {
+  if (!know || !files || !files.length) return attackCentroid(obs);
+  const lo = -5, hi = 30 + know.fz, tol = 25, G = 15, Rmax = Math.max(...know.Rs);
+  const fs = files.filter((f) => f.length);
+  if (!fs.length) return attackCentroid(obs);
+  const all = fs.flat(), g0 = [all.reduce((s, p) => s + p[0], 0) / all.length, all.reduce((s, p) => s + p[1], 0) / all.length];
+  const half = Math.ceil((2 * Rmax) / G), W = 2 * half + 1, score = new Uint16Array(W * W), mark = new Uint8Array(W * W);
+  const steps = know.Rs.length > 1 ? 60 : 90, rhos = [lo, (lo + hi) / 2, hi];
+  const ring = (cx, cy, r0, r1) => { // mark grid cells whose distance to (cx, cy) is within [r0, r1]
+    const ci = Math.round((cx - g0[0]) / G) + half, cj = Math.round((cy - g0[1]) / G) + half, cr = Math.ceil(r1 / G) + 1;
+    for (let i = Math.max(0, ci - cr); i <= Math.min(W - 1, ci + cr); i++) for (let j = Math.max(0, cj - cr); j <= Math.min(W - 1, cj + cr); j++) {
+      const d = Math.hypot(g0[0] + (i - half) * G - cx, g0[1] + (j - half) * G - cy);
+      if (d >= r0 && d <= r1) mark[i * W + j] = 1;
+    }
+  };
+  for (const pts of fs) {
+    mark.fill(0);
+    if (pts.length === 1) { // one cut point: home lies in a ring around it
+      for (const R of know.Rs) ring(pts[0][0], pts[0][1], Math.max(0, R * (1 - know.uhi) + lo - tol), R * (1 + know.uhi) + hi + tol);
+      for (let q = 0; q < mark.length; q++) score[q] += mark[q];
+      continue;
+    }
+    const seen = new Set();
+    for (const R of know.Rs) {
+      const r0 = know.ulo * R - tol, r1 = know.uhi * R + tol;
+      for (let s = 0; s < steps; s++) for (const rho of rhos) {
+        const th = (2 * Math.PI * s) / steps, c = [pts[0][0] + (R + rho) * Math.cos(th), pts[0][1] + (R + rho) * Math.sin(th)];
+        if (!pts.every((p) => { const d = dist(p, c) - R; return d >= lo && d <= hi; })) continue;
+        const id = R + ':' + Math.round(c[0] / 10) + ':' + Math.round(c[1] / 10); // ponytail: 10 m dedupe of sampled centres
+        if (seen.has(id)) continue; seen.add(id);
+        ring(c[0], c[1], r0, r1);
+      }
+    }
+    for (let q = 0; q < mark.length; q++) score[q] += mark[q];
+  }
+  let best = 0; for (const v of score) if (v > best) best = v;
+  if (!best) return attackCentroid(obs);
+  let sx = 0, sy = 0, n = 0;
+  for (let i = 0; i < W; i++) for (let j = 0; j < W; j++) if (score[i * W + j] === best) { sx += g0[0] + (i - half) * G; sy += g0[1] + (j - half) * G; n++; }
+  return [sx / n, sy / n];
+}
+// Cut points of one file near an anchor: the home-side ends plus the ends of any gap within 2·Rmax of them.
+function fileCuts(xy, segs, a, homeRadius, reach) {
+  if (!segs.length) return [];
+  const pts = [];
+  if (dist(xy[0], a) < homeRadius) pts.push(segs[0][0]);
+  if (dist(xy[xy.length - 1], a) < homeRadius) pts.push(segs[segs.length - 1][segs[segs.length - 1].length - 1]);
+  if (!pts.length) return [];
+  for (let j = 0; j + 1 < segs.length; j++) for (const p of [segs[j][segs[j].length - 1], segs[j + 1][0]]) if (dist(p, pts[0]) < reach) pts.push(p);
+  return pts;
+}
+
+// every attack is called as f(obs, files, know); only zone uses the last two
+export const ATTACKS = { centroid: (o) => attackCentroid(o), circle: (o) => attackCircle(o), ransac: (o) => attackRansac(o), heading: (o) => attackHeading(o), arc: attackArc, mirror: attackMirror, zone: attackZone };
 
 // ---------- one full round: mask a person's files, attack them, score ----------
 // tracks: array of xy arrays (metric). home: [x,y] (true or detected). Returns per-attack error and length kept.
 export function protectAndAttack(tracks, home, method, opt = {}, key = 'k', homeRadius = 200) {
-  const obs = [];
+  const obs = [], files = [];
+  const know = attackerKnowledge(method, opt), reach = 2 * (know ? Math.max(...know.Rs) : 500);
   const ctx = { dir: leaveDirection(tracks, home, opt.R ?? 500, homeRadius) };
   let lenAll = 0, lenKept = 0;
   const out = [];
   tracks.forEach((xy, i) => {
     const zones = METHODS[method](home, opt, key + '|' + i, key, ctx);
-    let { segs } = maskFile(xy, zones, method, opt);
+    let { segs } = maskFile(xy, zones, method, opt, key + '|' + i);
     if (opt.trim) segs = segs.map((s, j) => {
       const first = j === 0 && dist(xy[0], home) < homeRadius;
       const last = j === segs.length - 1 && dist(xy[xy.length - 1], home) < homeRadius;
@@ -314,6 +391,7 @@ export function protectAndAttack(tracks, home, method, opt = {}, key = 'k', home
     lenAll += pathLength(xy);
     segs.forEach((s) => (lenKept += pathLength(s)));
     out.push(segs);
+    files.push(fileCuts(xy, segs, home, homeRadius, reach));
     if (!segs.length) return;
     if (dist(xy[0], home) < homeRadius) { const o = endObservation(segs[0], true); if (o) obs.push(o); }
     if (dist(xy[xy.length - 1], home) < homeRadius) { const o = endObservation(segs[segs.length - 1], false); if (o) obs.push(o); }
@@ -321,7 +399,7 @@ export function protectAndAttack(tracks, home, method, opt = {}, key = 'k', home
   const res = { kept: lenAll ? lenKept / lenAll : 1, nObs: obs.length, errors: {}, guesses: {}, segments: out };
   if (!obs.length) { for (const k in ATTACKS) res.errors[k] = Infinity; res.worst = Infinity; return res; }
   for (const [k, f] of Object.entries(ATTACKS)) {
-    const g = f(obs);
+    const g = f(obs, files, know);
     res.guesses[k] = g;
     res.errors[k] = dist(g, home);
   }
@@ -349,16 +427,18 @@ export function protectMulti(tracks, anchors, method, opt = {}, key = 'k', homeR
   let lenAll = 0, lenKept = 0;
   const ctxs = anchors.map((a) => ({ dir: leaveDirection(tracks, a, opt.R ?? 500, homeRadius) }));
   const segsAll = [], zonesAll = [];
-  const obsBy = anchors.map(() => []);
+  const obsBy = anchors.map(() => []), filesBy = anchors.map(() => []);
+  const know = attackerKnowledge(method, opt), reach = 2 * (know ? Math.max(...know.Rs) : 500);
   tracks.forEach((xy, i) => {
     const zones = [];
     const fid = opt.fileIds ? opt.fileIds[i] : i;
-    anchors.forEach((a, ai) => zones.push(...METHODS[method](a, opt, key + '|' + ai + '|' + fid, key + '|' + ai, ctxs[ai])));
+    anchors.forEach((a, ai) => { const aid = opt.anchorIds ? opt.anchorIds[ai] : ai; zones.push(...METHODS[method](a, opt, key + '|' + aid + '|' + fid, key + '|' + aid, ctxs[ai])); });
     zonesAll.push(zones);
-    const { segs } = maskFile(xy, zones, method, opt);
+    const { segs } = maskFile(xy, zones, method, opt, key + '|' + fid);
     lenAll += pathLength(xy);
     segs.forEach((s) => (lenKept += pathLength(s)));
     segsAll.push(segs);
+    anchors.forEach((a, ai) => filesBy[ai].push(fileCuts(xy, segs, a, homeRadius, reach)));
     if (!segs.length) return;
     anchors.forEach((a, ai) => {
       if (dist(xy[0], a) < homeRadius) { const o = endObservation(segs[0], true); if (o) obsBy[ai].push(o); }
@@ -369,7 +449,7 @@ export function protectMulti(tracks, anchors, method, opt = {}, key = 'k', homeR
     const obs = obsBy[ai];
     if (!obs.length) return { errors: {}, guesses: {}, worst: Infinity, best: null, nObs: 0 };
     const errors = {}, guesses = {};
-    for (const [k, f] of Object.entries(ATTACKS)) { guesses[k] = f(obs); errors[k] = dist(guesses[k], a); }
+    for (const [k, f] of Object.entries(ATTACKS)) { guesses[k] = f(obs, filesBy[ai], know); errors[k] = dist(guesses[k], a); }
     const best = Object.keys(errors).reduce((x, y) => (errors[x] <= errors[y] ? x : y));
     return { errors, guesses, worst: errors[best], best, nObs: obs.length };
   });

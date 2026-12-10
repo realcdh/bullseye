@@ -38,16 +38,16 @@
 
     <div id="step2" class="card" hidden>
       <h2><span class="n">2</span> Bullseye it</h2>
-      <label class="row">Hide radius <input id="radius" type="range" min="250" max="800" step="50" value="450"> <output id="rOut">450 m</output></label>
+      <label class="row">Hide radius <input id="radius" type="range" min="250" max="800" step="50" value="400"> <output id="rOut">400 m</output></label>
       <label class="row">Privacy key <input id="key" type="text" spellcheck="false" autocomplete="off"></label>
-      <p class="small">Every file gets its own off-centre circle, picked from this key and the file itself. Share the same file twice and you get the same cut, so there is no second version to compare.</p>
+      <p class="small">Every file gets its own off-centre circle, picked from this key and the file itself, and each cut is pushed back a further random 0–150 m along the path. Share the same file twice with the same key and radius and you get the same cut, so there is no second version to compare. The key, the radius and your start spots are remembered in this browser only.</p>
       <button id="go">Hide and attack</button>
       <div class="meter good" id="m1" hidden><div class="big" id="e1">—</div><div class="lbl">attacker's best guess, after Bullseye</div><div class="kept" id="kept"></div></div>
       <div id="attacks" class="small"></div>
       <button id="dl" class="ghost" hidden>Download protected GPX files</button>
       <div id="links" class="small"></div>
     </div>
-    <p class="small foot">Six attacks run here, two of them written as if the attacker has read this code. <label><input type="checkbox" id="tiles" checked> map background (asks OpenStreetMap for map tiles of the area you view)</label></p>
+    <p class="small foot">Seven attacks run here, three of them written as if the attacker has read this code. <label><input type="checkbox" id="tiles" checked> map background (asks OpenStreetMap for map tiles of the area you view)</label></p>
   </section>
   <section id="mapwrap" aria-label="Map"><div id="map"></div>
     <div id="legend"><span class="dot home"></span> your start spot <span class="dot guess"></span> attacker's guess <span class="ring"></span> hidden zone</div>

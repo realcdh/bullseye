@@ -1,4 +1,4 @@
-import { parseGPX, toGPX, makeProj, findAnchors, protectMulti, fileHash } from './core.js';
+import { parseGPX, toGPX, makeProj, findAnchors, protectMulti, fileHash, dist } from './core.js';
 
 const $ = (id) => document.getElementById(id);
 const live = (t) => { $('live').textContent = t; };
@@ -22,6 +22,12 @@ if (!key) {
 }
 $('key').value = key;
 $('key').addEventListener('change', (e) => { localStorage.setItem('bullseye-key', e.target.value.trim()); if (S.prot) protect(); });
+
+// Start spots already protected in this browser: [{lat, lon, id}]. Reusing them keeps "same file, same cut" true
+// when you add a file later and the detected spot moves a few metres.
+const spots = JSON.parse(localStorage.getItem('bullseye-spots') || '[]');
+const savedR = localStorage.getItem('bullseye-radius');
+if (savedR) { $('radius').value = savedR; $('rOut').textContent = savedR + ' m'; }
 
 // ---------- loading ----------
 const drop = $('drop');
@@ -49,15 +55,22 @@ function load(items) {
   S.proj = makeProj(p0.lat, p0.lon);
   S.xy = S.files.map((f) => f.points.map(S.proj.xy));
   S.ids = S.files.map((f) => fileHash(f.points));
-  S.anchors = findAnchors(S.xy, 150, 3).map((a) => [a.x, a.y, a.count]);
+  let found = findAnchors(S.xy, 150, 3);
+  const few = !found.length;
+  if (few) found = findAnchors(S.xy, 150, 1).slice(0, 1); // one or two files: treat their most shared end as the start spot
+  // A start spot you protected before is reused (same place, same name), so the same file keeps the same cut.
+  S.anchors = found.map((a) => {
+    const s = spots.find((q) => dist(S.proj.xy(q), [a.x, a.y]) < 150);
+    if (s) { const p = S.proj.xy(s); return [p[0], p[1], a.count, s.id]; }
+    const g = S.proj.ll(a.x, a.y);
+    return [a.x, a.y, a.count, `${g.lat.toFixed(4)},${g.lon.toFixed(4)}`];
+  });
   $('step1').hidden = false;
-  if (!S.anchors.length) {
-    $('anchorText').innerHTML = `${S.files.length} files loaded. No spot where 3 or more of them start or end — there is no repeated start point to give away.`;
-    $('step2').hidden = true; S.prot = null; drawBase(); return;
-  }
   const a = S.anchors[0];
-  $('anchorText').innerHTML = `<b>${S.files.length} files</b>. <b>${a[2]}</b> of their ${S.files.length * 2} start and end points sit within 150 m of one spot (blue).` +
-    (S.anchors.length > 1 ? ` ${S.anchors.length - 1} more repeated spot${S.anchors.length > 2 ? 's' : ''} found (work, a friend's place…), protected too.` : '');
+  $('anchorText').innerHTML = few
+    ? `<b>${S.files.length} file${S.files.length > 1 ? 's' : ''}</b>. Fewer than 3 start or end points share a spot, so Bullseye treats the blue dot (a start or end of your file) as your start spot. If you leave from home, that dot is your home.`
+    : `<b>${S.files.length} files</b>. <b>${a[2]}</b> of their ${S.files.length * 2} start and end points sit within 150 m of one spot (blue).` +
+      (S.anchors.length > 1 ? ` ${S.anchors.length - 1} more repeated spot${S.anchors.length > 2 ? 's' : ''} found (work, a friend's place…), protected too.` : '');
   $('step2').hidden = false;
   S.prot = null; $('m1').hidden = true; $('dl').hidden = true; $('links').innerHTML = ''; $('attacks').innerHTML = '';
   baseline();
@@ -80,12 +93,15 @@ $('radius').addEventListener('input', (e) => { $('rOut').textContent = e.target.
 $('go').addEventListener('click', protect);
 function protect() {
   const R = +$('radius').value, k = $('key').value.trim() || 'k';
-  S.prot = protectMulti(S.xy, S.anchors, 'scatter', { R, fileIds: S.ids }, k);
+  S.prot = protectMulti(S.xy, S.anchors, 'scatter', { R, fuzz: 150, fileIds: S.ids, anchorIds: S.anchors.map((a) => a[3]) }, k);
+  S.anchors.forEach((a) => { if (!spots.some((s) => s.id === a[3])) { const g = S.proj.ll(a[0], a[1]); spots.push({ lat: g.lat, lon: g.lon, id: a[3] }); } });
+  localStorage.setItem('bullseye-spots', JSON.stringify(spots));
+  localStorage.setItem('bullseye-radius', String(R));
   const w = S.prot.perAnchor[0];
   $('m1').hidden = false;
   $('e1').textContent = fmt(w.worst);
   $('kept').textContent = `${Math.round(S.prot.kept * 100)} % of your route distance still shared`;
-  const names = { centroid: 'Centre of cut ends', circle: 'Circle fit', ransac: 'Robust circle fit', heading: 'Where tracks point', arc: 'Knows-the-code: near arc', mirror: 'Knows-the-code: far side' };
+  const names = { centroid: 'Centre of cut ends', circle: 'Circle fit', ransac: 'Robust circle fit', heading: 'Where tracks point', arc: 'Knows-the-code: near arc', mirror: 'Knows-the-code: far side', zone: 'Knows-the-code: zone fit' };
   const b = S.base.perAnchor[0];
   $('attacks').innerHTML = '<table><tr><th>Attack</th><th>before</th><th>after</th></tr>' +
     Object.keys(names).map((x) => `<tr><td>${names[x]}</td><td>${fmt(b.errors[x])}</td><td>${fmt(w.errors[x])}</td></tr>`).join('') + '</table>';
