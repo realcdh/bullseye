@@ -58,7 +58,7 @@ Held-out people (47), median distance of the closest attack, share of route dist
 
 - GeoLife is mostly Beijing commutes and walks from 2007–2012, not runs. Home is a stand-in (most frequent trip end).
 - Seven attacks, not every attack. The road-network attack of Dhondt et al. (CCS 2022) is not implemented.
-- The pre-registered bar (300 m at 85 % route kept) was missed in both rounds: 112 m at 84.5 % now.
+- The pre-registered bar (300 m at 85 % route kept) was missed in both rounds: 112 m at 84.5 % now. A radius sweep run afterwards (300–800 m, `results/history/curve_stats_*.json`) reached at most 274 m (tuning half, 700 m, 79.7 % kept): radius alone can't reach the bar.
 - In round 1 the held-out half was looked at while comparing versions; in round 2 it was run once, after the choice.
 - Short loops lose more route: on the 12 demo runs (about 4 km each) the median over 400 random keys is 190 m with 73 % kept.
 - Bullseye trims files. If your watch also syncs the original activity to an app automatically, that copy is not protected.

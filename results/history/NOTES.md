@@ -17,3 +17,7 @@ Dates are KST, 2026-12-10. Numbers are medians of the best (closest) attack per 
   best-attack distance with >= 85 % kept, ties within 5 m go to the higher kept share; then run the held-out half once.
 - Tuning results: `round2_candidates_summary_tune.json`. Picked c2: 400 m circle, each cut pushed back a random 0–150 m.
 - Held-out, once: 112 m, 84.5 % kept (`../stats_test.json`, config `final`). Bar missed again.
+
+## Radius sweep (after the final held-out run, did not pick anything)
+
+`curve_configs.json`: random-centre circle with 0–150 m fuzz at R = 300, 500, 600, 700, 800 m, run on both halves with all seven attacks. Stats in `curve_stats_tune.json` / `curve_stats_test.json` (the `final` key there just names R700 for the paired column). Tuning half best: 700 m, 274 m, 79.7 % kept. Held-out: 700 m, 237 m, 74.6 % kept.

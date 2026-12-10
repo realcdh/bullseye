@@ -1,0 +1,90 @@
+{
+ "users": 47,
+ "configs": {
+  "curve_R300": {
+   "median_error_m": 135.6,
+   "ci95": [
+    101.7,
+    167.8
+   ],
+   "median_kept": 0.884,
+   "share_under_50m": 0.17,
+   "share_over_200m": 0.213
+  },
+  "curve_R500": {
+   "median_error_m": 164.5,
+   "ci95": [
+    127.1,
+    191.3
+   ],
+   "median_kept": 0.8147,
+   "share_under_50m": 0.043,
+   "share_over_200m": 0.34
+  },
+  "curve_R600": {
+   "median_error_m": 182.8,
+   "ci95": [
+    111.5,
+    244.8
+   ],
+   "median_kept": 0.7784,
+   "share_under_50m": 0.085,
+   "share_over_200m": 0.447
+  },
+  "curve_R700": {
+   "median_error_m": 237.1,
+   "ci95": [
+    163.9,
+    263.2
+   ],
+   "median_kept": 0.7455,
+   "share_under_50m": 0.064,
+   "share_over_200m": 0.532
+  },
+  "curve_R800": {
+   "median_error_m": 210.5,
+   "ci95": [
+    156.4,
+    283.6
+   ],
+   "median_kept": 0.7266,
+   "share_under_50m": 0.106,
+   "share_over_200m": 0.532
+  }
+ },
+ "final": "curve_R700",
+ "paired": {
+  "curve_R300": {
+   "median_m": 72.3,
+   "ci95": [
+    20.7,
+    139.6
+   ],
+   "people_farther": 34
+  },
+  "curve_R500": {
+   "median_m": 30.7,
+   "ci95": [
+    1.4,
+    86.1
+   ],
+   "people_farther": 30
+  },
+  "curve_R600": {
+   "median_m": 30.6,
+   "ci95": [
+    7.7,
+    48.7
+   ],
+   "people_farther": 33
+  },
+  "curve_R800": {
+   "median_m": -25.6,
+   "ci95": [
+    -59.1,
+    2.1
+   ],
+   "people_farther": 18
+  }
+ }
+}

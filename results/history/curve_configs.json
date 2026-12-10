@@ -1,0 +1,42 @@
+[
+ {
+  "name": "curve_R300",
+  "method": "v1_random_centre",
+  "opt": {
+   "R": 300,
+   "fuzz": 150
+  }
+ },
+ {
+  "name": "curve_R500",
+  "method": "v1_random_centre",
+  "opt": {
+   "R": 500,
+   "fuzz": 150
+  }
+ },
+ {
+  "name": "curve_R600",
+  "method": "v1_random_centre",
+  "opt": {
+   "R": 600,
+   "fuzz": 150
+  }
+ },
+ {
+  "name": "curve_R700",
+  "method": "v1_random_centre",
+  "opt": {
+   "R": 700,
+   "fuzz": 150
+  }
+ },
+ {
+  "name": "curve_R800",
+  "method": "v1_random_centre",
+  "opt": {
+   "R": 800,
+   "fuzz": 150
+  }
+ }
+]
