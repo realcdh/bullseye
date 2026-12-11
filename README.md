@@ -34,6 +34,16 @@ python3 tools/stats.py out/rows_tune.csv results/stats_tune.json final
 python3 tools/stats.py out/rows_test.csv results/stats_test.json final
 cp out/summary_tune.json out/summary_test.json results/
 node tools/make_results.mjs
+# 3. round 3: real runs and rides (FitRec Endomondo raw dump, ~2 GB, academic use, not redistributed)
+curl -L -o endomondoHR.json.gz "https://mcauleylab.ucsd.edu/public_datasets/gdrive/fitrec/endomondoHR.json.gz"
+gzip -dc endomondoHR.json.gz | python3 tools/endomondo_extract.py out/endomondo_tracks.jsonl
+python3 tools/endomondo_split.py out/endomondo_tracks.jsonl out/endomondo
+node tools/eval.mjs out/endomondo/run out/ext_run --sport run --max-trips 100
+node tools/eval.mjs out/endomondo/bike out/ext_bike --sport bike --max-trips 100
+python3 tools/stats.py out/ext_run/rows_all.csv results/external_run_stats.json final
+python3 tools/stats.py out/ext_bike/rows_all.csv results/external_bike_stats.json final
+cp out/ext_run/summary_all.json results/external_run_summary.json; cp out/ext_bike/summary_all.json results/external_bike_summary.json
+node tools/make_results.mjs
 ```
 
 Home stand-in: per person, the median of the densest cluster of 10+ trip ends within 100 m. Trips 1–50 km that start or end within 200 m of it count as home trips. The attacker gets the person's home trips (1, 3, 5, 10 picked at random 5 times, or all) and is told which end is home. The evaluation calls `protectAndAttack` (one start spot per person); the page calls `protectMulti` (several spots); both use the same masking and attack functions.
@@ -54,9 +64,22 @@ Held-out people (47), median distance of the closest attack, share of route dist
 
 95 % intervals and paired comparisons are in `results/stats_test.json`.
 
+Round 3 (2026-12-11): the same settings, not re-tuned, run once on real runs and rides from the FitRec Endomondo set. Nobody in it was used for tuning.
+
+| Never tuned on | Runs, 635 people | Rides, 507 people |
+|---|---|---|
+| Raw file | 6 m | 6 m |
+| Path trim 200 m | 43 m · 95.3 % | 61 m · 98.2 % |
+| App circle 200 m | 4 m · 94.2 % | 17 m · 98.2 % |
+| v2 one secret circle per person | 137 m · 85.7 % | 160 m · 95.8 % |
+| Final (unchanged) | 57 m · 85.4 % | 89 m · 95.8 % |
+
+The final beats the 200 m circle for 618 of 635 runners, but 43 % are still within 50 m with all runs shared, and v2, dropped after round 1, does better on runs. `results/external_*_stats.json`.
+
 ## Limits
 
-- GeoLife is mostly Beijing commutes and walks from 2007–2012, not runs. Home is a stand-in (most frequent trip end).
+- GeoLife is mostly Beijing commutes and walks from 2007–2012, not runs. Round 3 uses real runs and rides (Endomondo). Home is a stand-in in both (most frequent trip end).
+- On real runs the final reaches 57 m with all runs shared (round 3). It is not safe for many runners.
 - Seven attacks, not every attack. The road-network attack of Dhondt et al. (CCS 2022) is not implemented.
 - The pre-registered bar (300 m at 85 % route kept) was missed in both rounds: 112 m at 84.5 % now. A radius sweep run afterwards (300–800 m, `results/history/curve_stats_*.json`) reached at most 274 m (tuning half, 700 m, 79.7 % kept): radius alone can't reach the bar.
 - In round 1 the held-out half was looked at while comparing versions; in round 2 it was run once, after the choice.
@@ -69,6 +92,7 @@ Held-out people (47), median distance of the closest attack, share of route dist
 - Attack ideas from Hassan et al. 2018 and Dhondt et al., ACM CCS 2022; the zone-fit attack was suggested in review.
 - Leaflet 1.9.4 (BSD-2-Clause, `vendor/leaflet/LICENSE`) · map tiles and demo streets © OpenStreetMap contributors (ODbL)
 - Microsoft GeoLife Trajectories 1.3 (Zheng et al., Microsoft Research), used for evaluation only, not redistributed
+- FitRec Endomondo workouts (Ni, Muhlstein and McAuley, WWW 2019), academic use, round 3 evaluation only, not redistributed
 - Built with help from an AI coding assistant (Claude); every number comes from the scripts in `tools/`.
 
 MIT licence (`LICENSE`).

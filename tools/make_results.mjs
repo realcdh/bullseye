@@ -43,6 +43,23 @@ function byK(split) {
 }
 
 const p = st.test.paired.B2_circle200;
+// Round 3: real runs and rides from Endomondo (FitRec), people never used for tuning, run once
+const ext = {};
+for (const sp of ['run', 'bike']) {
+  try { ext[sp] = { st: R(`external_${sp}_stats.json`), sm: R(`external_${sp}_summary.json`) }; } catch { /* not run */ }
+}
+function extSection() {
+  const keys = Object.keys(ext);
+  if (!keys.length) return '';
+  let h = `<h2>Round 3: real runs and rides, never used for tuning</h2><p>Data: Endomondo workouts from the FitRec dataset (Ni, Muhlstein and McAuley, WWW 2019), academic use, not redistributed. Same home stand-in and settings as above, chosen before this data was opened; run once. Up to 100 home trips per person.</p>`;
+  for (const sp of keys) {
+    st['ext_' + sp] = ext[sp].st;
+    const q = ext[sp].st.paired;
+    h += `<h3>${sp === 'run' ? 'Runs' : 'Rides'} — ${ext[sp].st.users} people, ${ext[sp].sm.meta.homeTrips} home trips</h3>${bars('ext_' + sp)}`;
+    h += `<p>Same person, Bullseye vs app circle 200 m: <b>${fmt(q.B2_circle200.median_m)}</b> farther (95 % interval ${fmt(q.B2_circle200.ci95[0])}–${fmt(q.B2_circle200.ci95[1])}), farther for ${q.B2_circle200.people_farther} of ${ext[sp].st.users}. Vs path trim 200 m: ${fmt(q.B3_path_trim200.median_m)} (${fmt(q.B3_path_trim200.ci95[0])}–${fmt(q.B3_path_trim200.ci95[1])}), ${q.B3_path_trim200.people_farther} of ${ext[sp].st.users}.</p>`;
+  }
+  return h;
+}
 const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bullseye — test results</title><style>
 body{font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#16181d;background:#f6f5f1;margin:0}
@@ -57,6 +74,7 @@ svg{background:#fff;border:1px solid #d9d6cd;border-radius:8px;width:100%;height
 <p>Bullseye vs the app circle, same person, held out: guess moved <b>${fmt(p.median_m)}</b> farther (median, 95 % interval ${fmt(p.ci95[0])}–${fmt(p.ci95[1])}); farther for ${p.people_farther} of ${st.test.users} people.</p>
 <h2>Tuning people (${st.tune.users})</h2>${bars('tune')}
 <h2>More files, better guess (held-out, median)</h2>${byK('test')}
+${extSection()}
 <p class="small">Pre-registered bar before the first run: best attack ≥ 300 m and ≥ 85 % of route distance kept. The final setting reached ${fmt(st.test.configs.final.median_error_m)} and ${pct(st.test.configs.final.median_kept)} on held-out people — short of both. GeoLife trips are Beijing commutes and walks, not runs; home is a stand-in. Raw numbers: <a href="https://github.com/realcdh/bullseye/tree/main/results">results/</a> in the repository.</p>
 </main></body></html>`;
 fs.writeFileSync(new URL('../results.html', import.meta.url), html);

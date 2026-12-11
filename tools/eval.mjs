@@ -1,11 +1,12 @@
 // Evaluate Bullseye on Microsoft GeoLife 1.3 with the same core.js the browser uses.
 // usage: node tools/eval.mjs <GeoLife "Data" dir> <out dir> [--split tune|test|all]
+//    or: node tools/eval.mjs <tracks.jsonl from tools/endomondo_extract.py> <out dir> --sport run [--max-trips 100]
 import fs from 'node:fs';
 import path from 'node:path';
 import { makeProj, findAnchors, pathLength, dist, protectAndAttack, median, rng } from '../src/core.js';
 
 const [, , dataDir, outDir, ...rest] = process.argv;
-const split = (rest[rest.indexOf('--split') + 1]) || 'all';
+const split = rest.includes('--split') ? rest[rest.indexOf('--split') + 1] : 'all';
 // --configs takes a JSON string or a .json file; default = results/configs.json (the published runs)
 const cfgArg = rest.includes('--configs') ? rest[rest.indexOf('--configs') + 1] : new URL('../results/configs.json', import.meta.url);
 const CONFIGS = JSON.parse(typeof cfgArg === 'string' && cfgArg.trim().startsWith('[') ? cfgArg : fs.readFileSync(cfgArg, 'utf8')) || [
@@ -16,6 +17,8 @@ const CONFIGS = JSON.parse(typeof cfgArg === 'string' && cfgArg.trim().startsWit
   { name: 'v1_random_centre', method: 'v1_random_centre', opt: { R: 400 } },
   { name: 'v2_R400', method: 'v2_fixed_secret', opt: { R: 400 } },
 ];
+const SPORT = rest.includes('--sport') ? rest[rest.indexOf('--sport') + 1] : null;
+const MAX_TRIPS = rest.includes('--max-trips') ? +rest[rest.indexOf('--max-trips') + 1] : Infinity;
 const KS = [1, 3, 5, 10, 'all'];
 const REPS = 5;
 fs.mkdirSync(outDir, { recursive: true });
@@ -41,7 +44,30 @@ function thin(xy, step = 10) {
   return out;
 }
 
-const users = fs.readdirSync(dataDir).filter((u) => /^\d+$/.test(u)).sort();
+// GeoLife: one folder per person. JSONL: one workout per line {"u": person, "s": sport, "p": [[lat, lon], ...]}.
+// A folder of <person>.jsonl files (tools/endomondo_split.py) is read one person at a time.
+const perFile = fs.statSync(dataDir).isDirectory() && fs.readdirSync(dataDir).some((f) => f.endsWith('.jsonl'));
+const jsonl = dataDir.endsWith('.jsonl');
+const readWorkouts = (file) => fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l))
+  .filter((w) => !SPORT || w.s === SPORT).map((w) => w.p.map(([lat, lon]) => ({ lat, lon })));
+const byPerson = {};
+if (jsonl) {
+  for (const l of fs.readFileSync(dataDir, 'utf8').split('\n')) {
+    if (!l) continue;
+    const w = JSON.parse(l);
+    if (SPORT && w.s !== SPORT) continue;
+    (byPerson[String(w.u)] ||= []).push(w.p.map(([lat, lon]) => ({ lat, lon })));
+  }
+}
+const users = perFile ? fs.readdirSync(dataDir).filter((f) => f.endsWith('.jsonl')).map((f) => f.slice(0, -6)).sort()
+  : jsonl ? Object.keys(byPerson).sort() : fs.readdirSync(dataDir).filter((u) => /^\d+$/.test(u)).sort();
+function loadPerson(u) {
+  if (perFile) return readWorkouts(path.join(dataDir, u + '.jsonl'));
+  if (jsonl) return byPerson[u];
+  const dir = path.join(dataDir, u, 'Trajectory');
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir).filter((f) => f.endsWith('.plt')).sort().map((f) => readPlt(path.join(dir, f)));
+}
 const rows = [];
 const userSummary = [];
 let nTrips = 0, nUsersUsed = 0;
@@ -49,9 +75,7 @@ for (const u of users) {
   const id = +u;
   if (split === 'tune' && id % 2 === 0) continue;
   if (split === 'test' && id % 2 === 1) continue;
-  const dir = path.join(dataDir, u, 'Trajectory');
-  if (!fs.existsSync(dir)) continue;
-  const raw = fs.readdirSync(dir).filter((f) => f.endsWith('.plt')).sort().map((f) => readPlt(path.join(dir, f))).filter((p) => p.length > 20);
+  const raw = loadPerson(u).filter((p) => p.length > 20);
   if (raw.length < 10) continue;
   const proj = makeProj(raw[0][0].lat, raw[0][0].lon);
   let tracks = raw.map((p) => thin(p.map(proj.xy)));
@@ -60,8 +84,9 @@ for (const u of users) {
   const anchors = findAnchors(tracks, 100, 10);
   if (!anchors.length) continue;
   const home = [anchors[0].x, anchors[0].y];
-  const homeTrips = tracks.filter((xy) => dist(xy[0], home) < 200 || dist(xy[xy.length - 1], home) < 200);
+  let homeTrips = tracks.filter((xy) => dist(xy[0], home) < 200 || dist(xy[xy.length - 1], home) < 200);
   if (homeTrips.length < 10) continue;
+  if (homeTrips.length > MAX_TRIPS) { const R = rng(`cap|${u}`); homeTrips = homeTrips.map((t) => [R(), t]).sort((a, b) => a[0] - b[0]).slice(0, MAX_TRIPS).map((x) => x[1]); }
   nUsersUsed++; nTrips += homeTrips.length;
   userSummary.push({ user: u, homeTrips: homeTrips.length, medianKm: +(median(homeTrips.map(pathLength)) / 1000).toFixed(2) });
   for (const cfg of CONFIGS) {
@@ -104,7 +129,7 @@ for (const cfg of CONFIGS) {
     };
   }
 }
-const meta = { split, users: nUsersUsed, homeTrips: nTrips, configs: CONFIGS, ks: KS, reps: REPS, generated: new Date().toISOString() };
+const meta = { split, sport: SPORT, maxTrips: isFinite(MAX_TRIPS) ? MAX_TRIPS : null, users: nUsersUsed, homeTrips: nTrips, configs: CONFIGS, ks: KS, reps: REPS, generated: new Date().toISOString() };
 fs.writeFileSync(path.join(outDir, `summary_${split}.json`), JSON.stringify({ meta, summary }, null, 1));
 fs.writeFileSync(path.join(outDir, `users_${split}.json`), JSON.stringify(userSummary, null, 1));
 const csv = ['user,cfg,k,rep,worst,blackbox,centroid,circle,ransac,heading,arc,mirror,zone,kept,nObs', ...rows.map((r) => [r.user, r.cfg, r.k, r.rep, r.worst, r.blackbox, r.centroid, r.circle, r.ransac, r.heading, r.arc, r.mirror, r.zone].map((v, i) => (i > 3 ? (+v).toFixed(1) : v)).concat([r.kept.toFixed(4), r.nObs]).join(','))].join('\n');

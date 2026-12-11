@@ -21,3 +21,13 @@ Dates are KST, 2026-12-10. Numbers are medians of the best (closest) attack per 
 ## Radius sweep (after the final held-out run, did not pick anything)
 
 `curve_configs.json`: random-centre circle with 0–150 m fuzz at R = 300, 500, 600, 700, 800 m, run on both halves with all seven attacks. Stats in `curve_stats_tune.json` / `curve_stats_test.json` (the `final` key there just names R700 for the paired column). Tuning half best: 700 m, 274 m, 79.7 % kept. Held-out: 700 m, 237 m, 74.6 % kept.
+
+## Round 3 (real runs and rides, 2026-12-11, run once)
+- Pre-registered before the full run: same `results/configs.json`, no re-tuning, FitRec Endomondo raw dump (Ni et al., WWW 2019),
+  sport run (main) and bike, same home stand-in, up to 100 home trips per person, everyone counts (nobody was used for tuning).
+  Pass: the old bar (300 m, 85 %); the problem is real if raw, 200 m circle and 200 m path trim are all < 100 m; the final must beat
+  the circle and the trim for the same person with a 95 % interval above 0. A loader smoke test used 4 runners from the first 30 MB.
+- Runs, 635 people: raw 6 m, trim 43 m, circle 4 m, final 57 m at 85.4 % kept. Final − circle +50 m (46–53), 618/635;
+  final − trim +15 m (10–20), 398/635. Bar missed (57 m). v2 (one secret circle per person) 137 m beat the final by 59 m.
+- Rides, 507 people: final 89 m at 95.8 %; v2 160 m.
+- stats.py: a person whose every home end was hidden gets Infinity; inf − inf now counts as 0 instead of NaN (GeoLife numbers unchanged).
