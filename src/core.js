@@ -167,6 +167,12 @@ export const METHODS = {
     const R = opt.R ?? 400, u = R * ((opt.umin ?? 0.25) + ((opt.umax ?? 0.75) - (opt.umin ?? 0.25)) * r()), a = 2 * Math.PI * r();
     return [{ cx: home[0] + u * Math.cos(a), cy: home[1] + u * Math.sin(a), R }];
   },
+  // v5: one secret centre per person (as v2), then each file's circle is nudged up to opt.J metres from it (seeded by the file)
+  v5_secret_jitter: (home, opt, fileKey, key) => {
+    const [c] = METHODS.v2_fixed_secret(home, opt, fileKey, key);
+    const r = rng('j|' + key + '|' + fileKey), d = (opt.J ?? 100) * Math.sqrt(r()), b = 2 * Math.PI * r();
+    return [{ cx: c.cx + d * Math.cos(b), cy: c.cy + d * Math.sin(b), R: c.R }];
+  },
   // v3: the zone leans the way this person usually leaves home, so cut ends pile up on the far side.
   // Direction comes from the person's own files (ctx.dir), snapped to 8 compass sectors so it stays put as files are added,
   // plus a secret turn of up to ±22.5° from the key.
@@ -313,6 +319,7 @@ export function attackerKnowledge(method, opt = {}) {
   if (method === 'v1_random_centre' || method === 'scatter') return { Rs: [opt.R ?? 400], ulo: 0.25, uhi: 0.75, fz };
   if (method === 'v4_scatter') return { Rs: range(opt.Rmin ?? 400, opt.Rmax ?? 600), ulo: opt.umin ?? 0.25, uhi: opt.umax ?? 0.75, fz };
   if (method === 'v2_fixed_secret') return { Rs: [opt.R ?? 400], ulo: opt.umin ?? 0.25, uhi: opt.umax ?? 0.75, fz };
+  if (method === 'v5_secret_jitter') { const R = opt.R ?? 400, j = (opt.J ?? 100) / R; return { Rs: [R], ulo: Math.max(0, (opt.umin ?? 0.25) - j), uhi: (opt.umax ?? 0.75) + j, fz }; }
   if (method === 'v3_lean') return { Rs: [opt.R ?? 500], ulo: opt.u ?? 0.7, uhi: opt.u ?? 0.7, fz };
   return null;
 }

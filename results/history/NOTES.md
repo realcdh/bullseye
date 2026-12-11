@@ -31,3 +31,12 @@ Dates are KST, 2026-12-10. Numbers are medians of the best (closest) attack per 
   final − trim +15 m (10–20), 398/635. Bar missed (57 m). v2 (one secret circle per person) 137 m beat the final by 59 m.
 - Rides, 507 people: final 89 m at 95.8 %; v2 160 m.
 - stats.py: a person whose every home end was hidden gets Infinity; inf − inf now counts as 0 instead of NaN (GeoLife numbers unchanged).
+
+## Round 4 (secret centre + per-file nudge, 2026-12-12)
+- Pre-registered: candidates `../round4_candidates.json` on odd-numbered Endomondo runners only; pick = farthest best-attack median
+  with >= 85 % kept (ties within 5 m -> higher kept). Run the pick once on even-numbered runners, cyclists and GeoLife held-out.
+  Switch the page to it only if, on held-out runners, pick - round 2 setting > 0 for the same person with a 95 % interval above 0.
+- Tuning (327 runners): round 2 setting 55 m; v2 136 m; v5 J100 134 m; v5 50–75 % J50 152 m at 86.1 % (picked); v5 R450 147 m at 84.7 % (out).
+- Held out: runners 156 m (139–171) at 86.4 %, +76 m over round 2 (62–85, 252/308) -> switched. Cyclists 171 m (+51 m).
+  GeoLife 144 m (+22 m, -34 to +55: a tie). With one file it is slightly worse than round 2 (311 vs 333 m on runners).
+- Bar (300 m) still missed. Caveat: these even-numbered runners had seen the round 2 setting in round 3.

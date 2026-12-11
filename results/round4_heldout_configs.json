@@ -1,0 +1,7 @@
+[
+ {"name": "B1_raw", "method": "none", "opt": {}},
+ {"name": "B3_path_trim200", "method": "path_trim", "opt": {"D": 200}},
+ {"name": "B2_circle200", "method": "centred", "opt": {"R": 200}},
+ {"name": "c0_final", "method": "v1_random_centre", "opt": {"R": 400, "fuzz": 150}},
+ {"name": "c4_v5", "method": "v5_secret_jitter", "opt": {"R": 400, "umin": 0.5, "umax": 0.75, "J": 50, "fuzz": 150}}
+]

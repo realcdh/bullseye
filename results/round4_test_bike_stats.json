@@ -1,0 +1,95 @@
+{
+ "users": 253,
+ "configs": {
+  "B1_raw": {
+   "no_home_end_left": 0,
+   "median_error_m": 6.2,
+   "ci95": [
+    5.3,
+    7.3
+   ],
+   "median_kept": 1.0,
+   "share_under_50m": 0.996,
+   "share_over_200m": 0.0
+  },
+  "B3_path_trim200": {
+   "no_home_end_left": 0,
+   "median_error_m": 59.7,
+   "ci95": [
+    51.5,
+    68.3
+   ],
+   "median_kept": 0.9823,
+   "share_under_50m": 0.427,
+   "share_over_200m": 0.032
+  },
+  "B2_circle200": {
+   "no_home_end_left": 0,
+   "median_error_m": 16.6,
+   "ci95": [
+    13.6,
+    19.0
+   ],
+   "median_kept": 0.9816,
+   "share_under_50m": 0.739,
+   "share_over_200m": 0.067
+  },
+  "c0_final": {
+   "no_home_end_left": 0,
+   "median_error_m": 86.7,
+   "ci95": [
+    78.2,
+    98.9
+   ],
+   "median_kept": 0.9576,
+   "share_under_50m": 0.265,
+   "share_over_200m": 0.146
+  },
+  "c4_v5": {
+   "no_home_end_left": 0,
+   "median_error_m": 171.2,
+   "ci95": [
+    144.3,
+    180.9
+   ],
+   "median_kept": 0.9592,
+   "share_under_50m": 0.087,
+   "share_over_200m": 0.368
+  }
+ },
+ "final": "c4_v5",
+ "paired": {
+  "B1_raw": {
+   "median_m": 160.1,
+   "ci95": [
+    136.5,
+    176.5
+   ],
+   "people_farther": 252
+  },
+  "B3_path_trim200": {
+   "median_m": 84.0,
+   "ci95": [
+    71.0,
+    104.0
+   ],
+   "people_farther": 216
+  },
+  "B2_circle200": {
+   "median_m": 119.3,
+   "ci95": [
+    104.3,
+    137.5
+   ],
+   "people_farther": 237
+  },
+  "c0_final": {
+   "median_m": 50.5,
+   "ci95": [
+    35.5,
+    68.1
+   ],
+   "people_farther": 180
+  }
+ }
+}

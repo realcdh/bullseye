@@ -1,0 +1,8 @@
+[
+ {"name": "c0_final", "method": "v1_random_centre", "opt": {"R": 400, "fuzz": 150}},
+ {"name": "c1_v2_R500", "method": "v2_fixed_secret", "opt": {"R": 500, "umin": 0.7, "umax": 0.7}},
+ {"name": "c2_v2_R400_f150", "method": "v2_fixed_secret", "opt": {"R": 400, "umin": 0.25, "umax": 0.75, "fuzz": 150}},
+ {"name": "c3_v5_R400_J100_f150", "method": "v5_secret_jitter", "opt": {"R": 400, "umin": 0.25, "umax": 0.75, "J": 100, "fuzz": 150}},
+ {"name": "c4_v5_R400_u50_J50_f150", "method": "v5_secret_jitter", "opt": {"R": 400, "umin": 0.5, "umax": 0.75, "J": 50, "fuzz": 150}},
+ {"name": "c5_v5_R450_J100_f100", "method": "v5_secret_jitter", "opt": {"R": 450, "umin": 0.25, "umax": 0.75, "J": 100, "fuzz": 100}}
+]

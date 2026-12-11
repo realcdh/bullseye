@@ -10,7 +10,7 @@ Before you post a run or ride, Bullseye hides the start and end of your GPX file
 
 1. Load GPX files. Bullseye looks for a spot where 3 or more file ends sit within 150 m (`findAnchors`). With one or two files it uses their most shared end.
 2. It runs seven attacks on the files as you might share them today (raw, or with a 200 m circle centred on the start): centre of the cut ends, circle fit, robust circle fit (RANSAC), where the cut tracks point, and three attacks written as if the attacker has read this code ("near arc", "far side", "zone fit").
-3. "Hide and attack" gives every file its own circle (default radius 400 m) whose centre sits 25–75 % of the radius away from the start spot, in a direction picked from your privacy key, the start spot and a hash of the file. Each cut is then pushed back a further random 0–150 m along the path, so cut points do not sit on the circle. The same file with the same key and radius always gets the same cut. The seven attacks run again and the closest guess is shown, with the share of route distance still shared.
+3. "Hide and attack" (round 4 setting, `v5_secret_jitter`) picks one secret centre per start spot from your privacy key, 50–75 % of the radius (default 400 m) away from it. Each file's circle is nudged up to 50 m from that centre (seeded by the key, the spot and a hash of the file), and each cut is pushed back a further random 0–150 m along the path. The same file with the same key and radius always gets the same cut. The seven attacks run again and the closest guess is shown, with the share of route distance still shared.
 4. Download the protected files (points inside the circles removed; times and elevation kept for the rest; GPX extensions such as heart rate are dropped).
 
 ## Run locally
@@ -64,6 +64,17 @@ Held-out people (47), median distance of the closest attack, share of route dist
 
 95 % intervals and paired comparisons are in `results/stats_test.json`.
 
+Round 4 (2026-12-12): six settings tuned on odd-numbered Endomondo runners (`results/round4_candidates.json`, `round4_tune_run_*`), the pick run once on even-numbered runners, cyclists and GeoLife held-out (`round4_test_*`).
+
+| Held out | Runners, 308 | Cyclists, 253 | GeoLife, 47 |
+|---|---|---|---|
+| App circle 200 m | 4 m · 94.2 % | 17 m · 98.2 % | 5 m · 92.8 % |
+| Path trim 200 m | 45 m · 95.4 % | 60 m · 98.2 % | 73 m · 94.9 % |
+| Round 2 setting | 57 m · 85.5 % | 87 m · 95.8 % | 112 m · 84.5 % |
+| Round 4 (now) | 156 m · 86.4 % | 171 m · 95.9 % | 144 m · 84.8 % |
+
+Demo page, 400 keys (`node tools/demo_keys.mjs`): median 184 m, 75 % kept, 10 % of keys under 54 m. The demo video was recorded with the round 2 setting.
+
 Round 3 (2026-12-11): the same settings, not re-tuned, run once on real runs and rides from the FitRec Endomondo set. Nobody in it was used for tuning.
 
 | Never tuned on | Runs, 635 people | Rides, 507 people |
@@ -79,7 +90,8 @@ The final beats the 200 m circle for 618 of 635 runners, but 43 % are still with
 ## Limits
 
 - GeoLife is mostly Beijing commutes and walks from 2007–2012, not runs. Round 3 uses real runs and rides (Endomondo). Home is a stand-in in both (most frequent trip end).
-- On real runs the final reaches 57 m with all runs shared (round 3). It is not safe for many runners.
+- The round 2 setting reached only 57 m on real runs (round 3); round 4 reaches 156 m on held-out runners. Still short of the 300 m bar.
+- Runners with more than 100 home runs were capped at a random 100.
 - Seven attacks, not every attack. The road-network attack of Dhondt et al. (CCS 2022) is not implemented.
 - The pre-registered bar (300 m at 85 % route kept) was missed in both rounds: 112 m at 84.5 % now. A radius sweep run afterwards (300–800 m, `results/history/curve_stats_*.json`) reached at most 274 m (tuning half, 700 m, 79.7 % kept): radius alone can't reach the bar.
 - In round 1 the held-out half was looked at while comparing versions; in round 2 it was run once, after the choice.
@@ -88,7 +100,7 @@ The final beats the 200 m circle for 618 of 635 runners, but 43 % are still with
 
 ## Credits
 
-- The masking ideas come from Hassan, Hussain and Bates, USENIX Security 2018 (§6: larger radius, fuzzed intersection points, moved centre). Bullseye moves the centre per file instead of per person and runs the attacks on your own files.
+- The masking ideas come from Hassan, Hussain and Bates, USENIX Security 2018 (§6: larger radius, fuzzed intersection points, moved centre). Bullseye keeps one secret centre per start spot, nudges it per file, and runs the attacks on your own files.
 - Attack ideas from Hassan et al. 2018 and Dhondt et al., ACM CCS 2022; the zone-fit attack was suggested in review.
 - Leaflet 1.9.4 (BSD-2-Clause, `vendor/leaflet/LICENSE`) · map tiles and demo streets © OpenStreetMap contributors (ODbL)
 - Microsoft GeoLife Trajectories 1.3 (Zheng et al., Microsoft Research), used for evaluation only, not redistributed

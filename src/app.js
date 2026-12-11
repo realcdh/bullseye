@@ -3,6 +3,8 @@ import { parseGPX, toGPX, makeProj, findAnchors, protectMulti, fileHash, dist } 
 const $ = (id) => document.getElementById(id);
 const live = (t) => { $('live').textContent = t; };
 const S = { files: [], proj: null, xy: [], anchors: [], base: null, prot: null };
+// Round 4 setting (picked on odd-numbered Endomondo runners, checked once on even ones): see results/round4_*.json
+const SETTING = { umin: 0.5, umax: 0.75, J: 50, fuzz: 150 };
 window.__bullseye = S; // read by the scripted demo
 
 // ---------- map ----------
@@ -93,7 +95,7 @@ $('radius').addEventListener('input', (e) => { $('rOut').textContent = e.target.
 $('go').addEventListener('click', protect);
 function protect() {
   const R = +$('radius').value, k = $('key').value.trim() || 'k';
-  S.prot = protectMulti(S.xy, S.anchors, 'scatter', { R, fuzz: 150, fileIds: S.ids, anchorIds: S.anchors.map((a) => a[3]) }, k);
+  S.prot = protectMulti(S.xy, S.anchors, 'v5_secret_jitter', { ...SETTING, R, fileIds: S.ids, anchorIds: S.anchors.map((a) => a[3]) }, k);
   S.anchors.forEach((a) => { if (!spots.some((s) => s.id === a[3])) { const g = S.proj.ll(a[0], a[1]); spots.push({ lat: g.lat, lon: g.lon, id: a[3] }); } });
   localStorage.setItem('bullseye-spots', JSON.stringify(spots));
   localStorage.setItem('bullseye-radius', String(R));

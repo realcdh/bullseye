@@ -18,9 +18,9 @@ const ROWS = [
 const fmt = (m) => (m < 1000 ? Math.round(m) + ' m' : (m / 1000).toFixed(2) + ' km');
 const pct = (x) => Math.round(x * 1000) / 10 + ' %';
 
-function bars(split) {
+function bars(split, rows = ROWS) {
   const W = 760, rowH = 34, left = 190, max = 320;
-  const xs = ROWS.map(([k, lab]) => ({ lab, v: st[split].configs[k].median_error_m, ci: st[split].configs[k].ci95, kept: st[split].configs[k].median_kept, fin: k === 'final' }));
+  const xs = rows.map(([k, lab]) => ({ lab, v: st[split].configs[k].median_error_m, ci: st[split].configs[k].ci95, kept: st[split].configs[k].median_kept, fin: k === 'final' || k === 'c4_v5' }));
   let s = `<svg viewBox="0 0 ${W} ${xs.length * rowH + 30}" role="img" aria-label="Median distance from home to the attacker's best guess, ${split} people">`;
   xs.forEach((r, i) => {
     const y = i * rowH + 6, w = ((W - left - 120) * Math.min(r.v, max)) / max;
@@ -48,10 +48,22 @@ const ext = {};
 for (const sp of ['run', 'bike']) {
   try { ext[sp] = { st: R(`external_${sp}_stats.json`), sm: R(`external_${sp}_summary.json`) }; } catch { /* not run */ }
 }
+// Round 4: the current page setting, picked on odd-numbered runners, checked once on even-numbered runners, riders and GeoLife
+const R4 = [['B1_raw', 'Raw file'], ['B3_path_trim200', 'Path trim 200 m'], ['B2_circle200', 'App circle 200 m'], ['c0_final', 'Round 2 setting'], ['c4_v5', 'Bullseye now (round 4)']];
+function r4Section() {
+  let r4; try { r4 = { run: R('round4_test_run_stats.json'), bike: R('round4_test_bike_stats.json'), geo: R('round4_test_geolife_stats.json'), tune: R('round4_tune_run_stats.json'), demo: R('demo_keys_round4.json') }; } catch { return ''; }
+  let h = `<h2>Bullseye now (round 4): held-out people</h2><p>Round 3 showed that one secret circle per person beat a new circle per file on real runs. Round 4 tried six settings on odd-numbered Endomondo runners (${r4.tune.users} people) and kept the one with the farthest best guess among those keeping ≥ 85 % of the route: one secret centre per start spot, 50–75 % of the 400 m radius away, each file's circle nudged up to 50 m from it, cuts pushed back 0–150 m. It was then run once on the even-numbered people below. (Round 3 had already shown the round 2 setting on these runners.)</p>`;
+  for (const [k, lab] of [['run', 'Runners'], ['bike', 'Riders'], ['geo', 'GeoLife held-out']]) {
+    st['r4_' + k] = r4[k];
+    const q = r4[k].paired;
+    h += `<h3>${lab} — ${r4[k].users} people</h3>${bars('r4_' + k, R4)}<p>Same person, now vs round 2 setting: <b>${fmt(q.c0_final.median_m)}</b> farther (95 % interval ${fmt(q.c0_final.ci95[0])} to ${fmt(q.c0_final.ci95[1])}), farther for ${q.c0_final.people_farther} of ${r4[k].users}.</p>`;
+  }
+  return h + `<p class="small">12 demo runs on the page, 400 privacy keys: median ${fmt(r4.demo.median)}, 10 % of keys under ${fmt(r4.demo.p10)}, ${pct(r4.demo.keptMedian)} of the route kept.</p>`;
+}
 function extSection() {
   const keys = Object.keys(ext);
   if (!keys.length) return '';
-  let h = `<h2>Round 3: real runs and rides, never used for tuning</h2><p>Data: Endomondo workouts from the FitRec dataset (Ni, Muhlstein and McAuley, WWW 2019), academic use, not redistributed. Same home stand-in and settings as above, chosen before this data was opened; run once. Up to 100 home trips per person.</p>`;
+  let h = `<h2>Round 3: real runs and rides with the round 2 setting, never used for tuning</h2><p>Data: Endomondo workouts from the FitRec dataset (Ni, Muhlstein and McAuley, WWW 2019), academic use, not redistributed. Same home stand-in and settings as above, chosen before this data was opened; run once. Up to 100 home trips per person.</p>`;
   for (const sp of keys) {
     st['ext_' + sp] = ext[sp].st;
     const q = ext[sp].st.paired;
@@ -70,12 +82,13 @@ svg{background:#fff;border:1px solid #d9d6cd;border-radius:8px;width:100%;height
 <p><a href="index.html">← Bullseye</a></p>
 <h1>How far does a stranger's guess land from home?</h1>
 <p>Data: Microsoft GeoLife 1.3. ${st.tune.users + st.test.users} people had a spot where 10 or more of their trips started or ended (stand-in for home), ${sm.tune.meta.homeTrips + sm.test.meta.homeTrips} such trips in all. Odd-numbered people (${st.tune.users}) were used to choose settings; even-numbered people (${st.test.users}) were held out. The attacker gets every home trip of a person and is told which end of each trip is the home end. Seven attacks run, three of them written as if the attacker has read the code; for each person the one that lands closest counts. Same masking and attack functions (<code>core.js</code>) as the app.</p>
-<h2>Held-out people (${st.test.users})</h2>${bars('test')}
+${r4Section()}
+<h2>Round 2, GeoLife held-out people (${st.test.users})</h2>${bars('test')}
 <p>Bullseye vs the app circle, same person, held out: guess moved <b>${fmt(p.median_m)}</b> farther (median, 95 % interval ${fmt(p.ci95[0])}–${fmt(p.ci95[1])}); farther for ${p.people_farther} of ${st.test.users} people.</p>
-<h2>Tuning people (${st.tune.users})</h2>${bars('tune')}
-<h2>More files, better guess (held-out, median)</h2>${byK('test')}
+<h2>Round 2, GeoLife tuning people (${st.tune.users})</h2>${bars('tune')}
+<h2>Round 2: more files, better guess (GeoLife held-out, median)</h2>${byK('test')}
 ${extSection()}
-<p class="small">Pre-registered bar before the first run: best attack ≥ 300 m and ≥ 85 % of route distance kept. The final setting reached ${fmt(st.test.configs.final.median_error_m)} and ${pct(st.test.configs.final.median_kept)} on held-out people — short of both. GeoLife trips are Beijing commutes and walks, not runs; home is a stand-in. Raw numbers: <a href="https://github.com/realcdh/bullseye/tree/main/results">results/</a> in the repository.</p>
+<p class="small">Pre-registered bar before the first run: best attack ≥ 300 m and ≥ 85 % of route distance kept. The round 2 setting reached ${fmt(st.test.configs.final.median_error_m)} and ${pct(st.test.configs.final.median_kept)} on GeoLife held-out people — short of both — and the round 4 setting is still short of 300 m everywhere. GeoLife trips are Beijing commutes and walks, not runs; home is a stand-in. Raw numbers: <a href="https://github.com/realcdh/bullseye/tree/main/results">results/</a> in the repository.</p>
 </main></body></html>`;
 fs.writeFileSync(new URL('../results.html', import.meta.url), html);
 console.log('results.html written');
