@@ -101,7 +101,7 @@ for (const u of users) {
         }
         const res = protectAndAttack(subset, home, cfg.method, cfg.opt, `secret-${u}`);
         const bb = Math.min(res.errors.centroid, res.errors.circle, res.errors.ransac, res.errors.heading);
-        rows.push({ user: u, cfg: cfg.name, k: String(k), rep: r, worst: res.worst, blackbox: bb, centroid: res.errors.centroid, circle: res.errors.circle, ransac: res.errors.ransac, heading: res.errors.heading, arc: res.errors.arc, mirror: res.errors.mirror, zone: res.errors.zone, kept: res.kept, nObs: res.nObs });
+        rows.push({ user: u, cfg: cfg.name, k: String(k), rep: r, worst: res.worst, blackbox: bb, centroid: res.errors.centroid, circle: res.errors.circle, ransac: res.errors.ransac, heading: res.errors.heading, arc: res.errors.arc, mirror: res.errors.mirror, zone: res.errors.zone, step: res.errors.step, kept: res.kept, nObs: res.nObs });
       }
     }
   }
@@ -132,7 +132,7 @@ for (const cfg of CONFIGS) {
 const meta = { split, sport: SPORT, maxTrips: isFinite(MAX_TRIPS) ? MAX_TRIPS : null, users: nUsersUsed, homeTrips: nTrips, configs: CONFIGS, ks: KS, reps: REPS, generated: new Date().toISOString() };
 fs.writeFileSync(path.join(outDir, `summary_${split}.json`), JSON.stringify({ meta, summary }, null, 1));
 fs.writeFileSync(path.join(outDir, `users_${split}.json`), JSON.stringify(userSummary, null, 1));
-const csv = ['user,cfg,k,rep,worst,blackbox,centroid,circle,ransac,heading,arc,mirror,zone,kept,nObs', ...rows.map((r) => [r.user, r.cfg, r.k, r.rep, r.worst, r.blackbox, r.centroid, r.circle, r.ransac, r.heading, r.arc, r.mirror, r.zone].map((v, i) => (i > 3 ? (+v).toFixed(1) : v)).concat([r.kept.toFixed(4), r.nObs]).join(','))].join('\n');
+const csv = ['user,cfg,k,rep,worst,blackbox,centroid,circle,ransac,heading,arc,mirror,zone,step,kept,nObs', ...rows.map((r) => [r.user, r.cfg, r.k, r.rep, r.worst, r.blackbox, r.centroid, r.circle, r.ransac, r.heading, r.arc, r.mirror, r.zone, r.step].map((v, i) => (i > 3 ? (+v).toFixed(1) : v)).concat([r.kept.toFixed(4), r.nObs]).join(','))].join('\n');
 fs.writeFileSync(path.join(outDir, `rows_${split}.csv`), csv);
 console.log(JSON.stringify(meta));
 for (const [c, v] of Object.entries(summary)) console.log(c, JSON.stringify(Object.fromEntries(Object.entries(v).map(([k, s]) => [k, [s.worst.median, s.blackbox.median, s.ransac.median, s.zone.median, s.kept]]))));

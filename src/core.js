@@ -306,6 +306,16 @@ function whiteBox(obs, sign) {
 }
 export const attackArc = (obs) => (obs.length < 3 ? attackCentroid(obs) : whiteBox(obs, +1));
 export const attackMirror = (obs) => (obs.length < 3 ? attackCentroid(obs) : whiteBox(obs, -1));
+// Round 5, written against the current setting: the attacker knows the radius and how far the secret centre sits from home.
+// Fit the shared centre (RANSAC), then step the middle of the allowed offset toward the side where the cut ends pile up.
+export function attackStep(obs, files, know) {
+  if (obs.length < 3 || !know || !(know.uhi > 0)) return attackArc(obs);
+  const c = attackRansac(obs), m = attackCentroid(obs);
+  const dx = m[0] - c[0], dy = m[1] - c[1], n = Math.hypot(dx, dy);
+  if (n < 1e-6) return c;
+  const u = ((know.ulo + know.uhi) / 2) * Math.max(...know.Rs);
+  return [c[0] + (u * dx) / n, c[1] + (u * dy) / n];
+}
 
 // White-box "zone fit": the attacker knows how zones are built (radius or radius range, how far the centre moves, fuzz).
 // Each file's cut points must sit on one circle of an allowed radius whose centre lies an allowed distance from home.
@@ -376,7 +386,7 @@ function fileCuts(xy, segs, a, homeRadius, reach) {
 }
 
 // every attack is called as f(obs, files, know); only zone uses the last two
-export const ATTACKS = { centroid: (o) => attackCentroid(o), circle: (o) => attackCircle(o), ransac: (o) => attackRansac(o), heading: (o) => attackHeading(o), arc: attackArc, mirror: attackMirror, zone: attackZone };
+export const ATTACKS = { centroid: (o) => attackCentroid(o), circle: (o) => attackCircle(o), ransac: (o) => attackRansac(o), heading: (o) => attackHeading(o), arc: attackArc, mirror: attackMirror, zone: attackZone, step: attackStep };
 
 // ---------- one full round: mask a person's files, attack them, score ----------
 // tracks: array of xy arrays (metric). home: [x,y] (true or detected). Returns per-attack error and length kept.

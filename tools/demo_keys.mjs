@@ -17,6 +17,7 @@ for (let i = 0; i < 400; i++) {
   const q = C.protectMulti(xy, anchors, 'v5_secret_jitter', { umin: 0.5, umax: 0.75, J: 50, fuzz: 150, R: 400, fileIds: ids, anchorIds: anchors.map((a) => a[3]) }, k);
   res.push([q.perAnchor[0].worst, k, q.kept]);
 }
+const base = C.protectMulti(xy, anchors, 'centred', { R: 200 }, 'base').perAnchor[0].worst;
 res.sort((a, b) => a[0] - b[0]);
 const ks = res.map((x) => x[2]).sort((a, b) => a - b);
-console.log(JSON.stringify({ median: res[199][0], p10: res[39][0], p90: res[359][0], keptMedian: ks[199], medianKey: res[199] }));
+console.log(JSON.stringify({ circle200: base, median: res[199][0], p10: res[39][0], p90: res[359][0], keptMedian: ks[199], medianKey: res[199] }));

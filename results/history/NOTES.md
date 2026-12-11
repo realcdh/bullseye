@@ -40,3 +40,12 @@ Dates are KST, 2026-12-10. Numbers are medians of the best (closest) attack per 
 - Held out: runners 156 m (139–171) at 86.4 %, +76 m over round 2 (62–85, 252/308) -> switched. Cyclists 171 m (+51 m).
   GeoLife 144 m (+22 m, -34 to +55: a tie). With one file it is slightly worse than round 2 (311 vs 333 m on runners).
 - Bar (300 m) still missed. Caveat: these even-numbered runners had seen the round 2 setting in round 3.
+
+## Round 5 (an attack aimed at the round 4 setting, 2026-12-12)
+- A second review: no code-reading attack targeted a shared secret centre. Added `attackStep` (RANSAC centre, then step the
+  middle of the known offset toward the cut ends). Pre-registered: keep the round 4 setting if it still beats round 2 for the
+  same held-out runners with a 95 % interval above 0; otherwise switch back. Run once on the round 4 held-out people.
+- Runners 156 -> 151 m (135–169), still +72 m over round 2 (59–84, 252/308) -> kept. Cyclists 171 -> 162 m. GeoLife 144 m.
+- Demo page, 400 keys built like the page's: median 179 m, 10 % under 49 m, 75 % kept; 200 m circle 1 m (`demo_keys_round5.json`).
+  Gallery key = the median key (lumen-lumen-maple-790: 179 m, 65 % kept). The video (round 2 setting, key summit-cedar-meadow-78) showed 230 m.
+- Round 3 cap: 204 of 635 runners and 121 of 507 cyclists had more than 100 home trips and were capped at a random 100.

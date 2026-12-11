@@ -103,7 +103,7 @@ function protect() {
   $('m1').hidden = false;
   $('e1').textContent = fmt(w.worst);
   $('kept').textContent = `${Math.round(S.prot.kept * 100)} % of your route distance still shared`;
-  const names = { centroid: 'Centre of cut ends', circle: 'Circle fit', ransac: 'Robust circle fit', heading: 'Where tracks point', arc: 'Knows-the-code: near arc', mirror: 'Knows-the-code: far side', zone: 'Knows-the-code: zone fit' };
+  const names = { centroid: 'Centre of cut ends', circle: 'Circle fit', ransac: 'Robust circle fit', heading: 'Where tracks point', arc: 'Knows-the-code: near arc', mirror: 'Knows-the-code: far side', zone: 'Knows-the-code: zone fit', step: 'Knows-the-code: step from centre' };
   const b = S.base.perAnchor[0];
   $('attacks').innerHTML = '<table><tr><th>Attack</th><th>before</th><th>after</th></tr>' +
     Object.keys(names).map((x) => `<tr><td>${names[x]}</td><td>${fmt(b.errors[x])}</td><td>${fmt(w.errors[x])}</td></tr>`).join('') + '</table>';
