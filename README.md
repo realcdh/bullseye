@@ -90,7 +90,7 @@ The final beats the 200 m circle for 618 of 635 runners, but 43 % are still with
 ## Limits
 
 - GeoLife is mostly Beijing commutes and walks from 2007–2012, not runs. Round 3 uses real runs and rides (Endomondo). Home is a stand-in in both (most frequent trip end).
-- The round 2 setting reached only 57 m on real runs (round 3); now 151 m on held-out runners with eight attacks. Still short of the 300 m bar.
+- The round 2 setting reached only 57 m on real runs (round 3); now 151 m on held-out runners with eight attacks. Radius alone does not close the gap: 800 m gives 280 m at 72.7 % kept (`results/round5_radius_curve_run_*`). Still short of the 300 m bar.
 - Runners with more than 100 home runs were capped at a random 100.
 - Eight attacks, not every attack. The road-network attack of Dhondt et al. (CCS 2022) is not implemented.
 - The pre-registered bar (300 m at 85 % route kept) was missed in both rounds: 112 m at 84.5 % now. A radius sweep run afterwards (300–800 m, `results/history/curve_stats_*.json`) reached at most 274 m (tuning half, 700 m, 79.7 % kept): radius alone can't reach the bar.

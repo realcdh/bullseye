@@ -49,3 +49,6 @@ Dates are KST, 2026-12-10. Numbers are medians of the best (closest) attack per 
 - Demo page, 400 keys built like the page's: median 179 m, 10 % under 49 m, 75 % kept; 200 m circle 1 m (`demo_keys_round5.json`).
   Gallery key = the median key (lumen-lumen-maple-790: 179 m, 65 % kept). The video (round 2 setting, key summit-cedar-meadow-78) showed 230 m.
 - Round 3 cap: 204 of 635 runners and 121 of 507 cyclists had more than 100 home trips and were capped at a random 100.
+- Radius curve of the current setting (after round 5, same held-out runners, descriptive only, nothing picked from it;
+  `round5_radius_curve_run_*`): R300 121 m · 89.6 % kept, R400 151 m · 86.4 %, R500 180 m · 83.6 %, R600 218 m · 78.9 %,
+  R700 244 m · 75.7 %, R800 280 m · 72.7 %. No radius reaches 300 m.
